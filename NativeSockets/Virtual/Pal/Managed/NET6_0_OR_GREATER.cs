@@ -15,20 +15,20 @@ namespace NativeSockets
     internal static partial class ManagedVirtualSocketPalImpl
     {
         /// <summary>
-        ///     The thread-local IP endpoint used to receive Ipv4 socket addresses.
+        ///     The thread-local <see cref="IPEndPoint" /> used to receive Ipv4 socket addresses.
         /// </summary>
         [ThreadStatic] private static IPEndPoint? _receiveIpv4;
 
         /// <summary>
-        ///     The thread-local IP endpoint used to receive Ipv6 socket addresses.
+        ///     The thread-local <see cref="IPEndPoint" /> used to receive Ipv6 socket addresses.
         /// </summary>
         [ThreadStatic] private static IPEndPoint? _receiveIpv6;
 
         /// <summary>
-        ///     Gets the reusable IP endpoint used to receive the sender's socket address.
+        ///     Gets the reusable <see cref="IPEndPoint" /> used to receive the sender's socket address.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <returns>The endpoint used to receive the sender's socket address.</returns>
+        /// <returns>The reusable <see cref="IPEndPoint" />.</returns>
         private static EndPoint GetReceiveFromIpEndPoint(Socket socket) => socket.AddressFamily == AddressFamily.InterNetwork ? _receiveIpv4 ??= new IPEndPoint(IPAddress.Any, 0) : _receiveIpv6 ??= new IPEndPoint(IPAddress.IPv6Any, 0);
 
         /// <summary>

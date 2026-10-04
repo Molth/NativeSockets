@@ -205,16 +205,6 @@ namespace NativeSockets
         public delegate* managed<VirtualSocket, ReadOnlySpan<byte>, SocketFlags, IoResult> Send;
 
         /// <summary>
-        ///     Receives data on a connected socket.
-        /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
-        /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
-        /// </remarks>
-        public delegate* managed<VirtualSocket, Span<byte>, SocketFlags, IoResult> Receive;
-
-        /// <summary>
         ///     Sends data to a socket address.
         /// </summary>
         /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
@@ -223,6 +213,16 @@ namespace NativeSockets
         ///     Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<VirtualSocket, ReadOnlySpan<byte>, SocketFlags, in NativeSocketAddress, IoResult> SendTo;
+
+        /// <summary>
+        ///     Receives data on a connected socket.
+        /// </summary>
+        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <remarks>
+        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
+        ///     Any other flags are silently ignored.
+        /// </remarks>
+        public delegate* managed<VirtualSocket, Span<byte>, SocketFlags, IoResult> Receive;
 
         /// <summary>
         ///     Receives data from a socket address, filling the provided socket address.

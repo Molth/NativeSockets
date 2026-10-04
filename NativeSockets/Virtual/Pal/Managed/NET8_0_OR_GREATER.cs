@@ -15,12 +15,14 @@ namespace NativeSockets
     internal static partial class ManagedVirtualSocketPalImpl
     {
         /// <summary>
-        ///     The thread-local socket address used to send and receive.
+        ///     The thread-local <see cref="SocketAddress" /> used to send and receive.
         /// </summary>
         [ThreadStatic] private static SocketAddress? _sendReceive;
 
         /// <summary>
-        ///     Gets a reusable socket address for the specified address.
+        ///     Gets a reusable <see cref="SocketAddress" />,
+        ///     sets its size according to <paramref name="socketAddress" />,
+        ///     and copies the bytes from it.
         /// </summary>
         /// <param name="socketAddress">The socket address to copy from.</param>
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
@@ -34,14 +36,14 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Gets a reusable socket address for the specified address family.
+        ///     Gets a reusable <see cref="SocketAddress" />.
         /// </summary>
-        /// <param name="addressFamily">The address family of the socket.</param>
+        /// <param name="socket">The managed socket.</param>
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
-        private static SocketAddress GetReceiveFromAddress(AddressFamily addressFamily)
+        private static SocketAddress GetReceiveFromAddress(Socket socket)
         {
             SocketAddress address = _sendReceive ??= new SocketAddress(AddressFamily.InterNetworkV6);
-            address.Size = addressFamily == AddressFamily.InterNetwork ? 16 : 28;
+            address.Size = socket.AddressFamily == AddressFamily.InterNetwork ? 16 : 28;
             return address;
         }
 
@@ -142,7 +144,7 @@ namespace NativeSockets
         {
             Unsafe.SkipInit(out socketAddress);
 
-            SocketAddress address = GetReceiveFromAddress(socket.AddressFamily);
+            SocketAddress address = GetReceiveFromAddress(socket);
 
             try
             {
@@ -461,7 +463,7 @@ namespace NativeSockets
         {
             Unsafe.SkipInit(out socketAddress);
 
-            SocketAddress address = GetReceiveFromAddress(socket.AddressFamily);
+            SocketAddress address = GetReceiveFromAddress(socket);
 
             Span<byte> buffer;
             byte[]? array;

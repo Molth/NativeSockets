@@ -332,7 +332,8 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -360,7 +361,8 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -485,34 +487,6 @@ namespace NativeSockets
         public static IoResult Send(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags) => Impl.Send(socket, buffer, socketFlags);
 
         /// <summary>
-        ///     Receives data on a connected socket.
-        /// </summary>
-        /// <param name="socket">The virtual socket.</param>
-        /// <param name="buffer">The receive buffer.</param>
-        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
-        /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
-        ///             </description>
-        ///         </item>
-        ///     </list>
-        /// </remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [return: MustBeUsed]
-        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => Impl.Receive(socket, buffer, socketFlags);
-
-        /// <summary>
         ///     Sends data to a socket address.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
@@ -540,6 +514,34 @@ namespace NativeSockets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
         public static IoResult SendTo(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => Impl.SendTo(socket, buffer, socketFlags, socketAddress);
+
+        /// <summary>
+        ///     Receives data on a connected socket.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="buffer">The receive buffer.</param>
+        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
+        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
+        ///                 Any other flags are silently ignored.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
+        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
+        ///                 the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
+        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => Impl.Receive(socket, buffer, socketFlags);
 
         /// <summary>
         ///     Receives data from a socket address, filling the provided socket address.

@@ -344,23 +344,6 @@ namespace NativeSockets
         public static IoResult Send(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags) => socket.AsNativeSocket().Send(buffer, socketFlags);
 
         /// <summary>
-        ///     Receives data on a connected socket.
-        /// </summary>
-        /// <param name="socket">The virtual socket.</param>
-        /// <param name="buffer">The receive buffer.</param>
-        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
-        /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
-        /// </exception>
-        /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
-        /// </remarks>
-        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => socket.AsNativeSocket().Receive(buffer, socketFlags);
-
-        /// <summary>
         ///     Sends data to a socket address.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
@@ -377,6 +360,23 @@ namespace NativeSockets
         ///     Any other flags are silently ignored.
         /// </remarks>
         public static IoResult SendTo(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => socket.AsNativeSocket().SendTo(buffer, socketFlags, socketAddress);
+
+        /// <summary>
+        ///     Receives data on a connected socket.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="buffer">The receive buffer.</param>
+        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
+        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
+        ///     <see langword="false" />.
+        /// </exception>
+        /// <remarks>
+        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
+        ///     Any other flags are silently ignored.
+        /// </remarks>
+        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => socket.AsNativeSocket().Receive(buffer, socketFlags);
 
         /// <summary>
         ///     Receives data from a socket address, filling the provided socket address.
@@ -523,8 +523,8 @@ namespace NativeSockets
             impl.PollFlags = &PollFlags;
             impl.GetName = &GetName;
             impl.Send = &Send;
-            impl.Receive = &Receive;
             impl.SendTo = &SendTo;
+            impl.Receive = &Receive;
             impl.ReceiveFrom = &ReceiveFrom;
             impl.SendVectored = &SendVectored;
             impl.SendToVectored = &SendToVectored;

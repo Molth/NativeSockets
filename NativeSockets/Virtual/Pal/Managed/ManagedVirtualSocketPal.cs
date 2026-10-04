@@ -650,47 +650,6 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data on a connected socket.
-        /// </summary>
-        /// <param name="socket">The virtual socket.</param>
-        /// <param name="buffer">The receive buffer.</param>
-        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
-        /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
-        ///             </description>
-        ///         </item>
-        ///     </list>
-        /// </remarks>
-        [return: MustBeUsed]
-        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags)
-        {
-            SocketError error = socket.TryGetSocket(out Socket? s);
-            if (error != SocketError.Success)
-                return IoResult.Err(error);
-
-            return ManagedVirtualSocketPalImpl.Receive(s!, buffer, socketFlags);
-        }
-
-        /// <summary>
         ///     Sends data to a socket address.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
@@ -730,6 +689,47 @@ namespace NativeSockets
                 return IoResult.Err(error);
 
             return ManagedVirtualSocketPalImpl.SendTo(s!, buffer, socketFlags, socketAddress);
+        }
+
+        /// <summary>
+        ///     Receives data on a connected socket.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="buffer">The receive buffer.</param>
+        /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
+        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
+        ///                 Any other flags are silently ignored.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 When the socket is
+        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
+        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
+        ///                 impact on performance.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [return: MustBeUsed]
+        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags)
+        {
+            SocketError error = socket.TryGetSocket(out Socket? s);
+            if (error != SocketError.Success)
+                return IoResult.Err(error);
+
+            return ManagedVirtualSocketPalImpl.Receive(s!, buffer, socketFlags);
         }
 
         /// <summary>
@@ -977,8 +977,8 @@ namespace NativeSockets
             impl.PollFlags = &PollFlags;
             impl.GetName = &GetName;
             impl.Send = &Send;
-            impl.Receive = &Receive;
             impl.SendTo = &SendTo;
+            impl.Receive = &Receive;
             impl.ReceiveFrom = &ReceiveFrom;
             impl.SendVectored = &SendVectored;
             impl.SendToVectored = &SendToVectored;
