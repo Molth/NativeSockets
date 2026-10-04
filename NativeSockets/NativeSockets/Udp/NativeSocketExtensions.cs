@@ -416,6 +416,8 @@ namespace NativeSockets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetName(this NativeSocket socket, out NativeSocketAddress socketAddress)
         {
+            Unsafe.SkipInit(out socketAddress);
+
             SocketError result;
             fixed (void* pAddress = &socketAddress)
             {
@@ -523,6 +525,8 @@ namespace NativeSockets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult ReceiveFrom(this NativeSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
+            Unsafe.SkipInit(out socketAddress);
+
             IoResult result;
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
             {
@@ -659,6 +663,8 @@ namespace NativeSockets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult ReceiveFromVectored(this NativeSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
+            Unsafe.SkipInit(out socketAddress);
+
             IoResult result;
             fixed (NativeIoSlice* pBuffer = &MemoryMarshal.GetReference(buffers))
             {

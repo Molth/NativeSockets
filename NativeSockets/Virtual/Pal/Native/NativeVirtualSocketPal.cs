@@ -219,6 +219,62 @@ namespace NativeSockets
         public static SocketError Connect(VirtualSocket socket, NativeSocketAddress socketAddress) => socket.AsNativeSocket().Connect(socketAddress);
 
         /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
+        ///     <see langword="false" />.
+        /// </exception>
+        public static SocketError SetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value) => socket.AsNativeSocket().SetOption(level, name, value);
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The buffer to receive the option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
+        ///     <see langword="false" />.
+        /// </exception>
+        public static SocketError GetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value) => socket.AsNativeSocket().GetOption(level, name, ref value);
+
+        /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
+        ///     <see langword="false" />.
+        /// </exception>
+        public static SocketError SetRawOption(VirtualSocket socket, int level, int name, ReadOnlySpan<byte> value) => socket.AsNativeSocket().SetRawOption(level, name, value);
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <param name="socket">The virtual socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The buffer to receive the option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="PlatformNotSupportedException">
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
+        ///     <see langword="false" />.
+        /// </exception>
+        public static SocketError GetRawOption(VirtualSocket socket, int level, int name, ref Span<byte> value) => socket.AsNativeSocket().GetRawOption(level, name, ref value);
+
+        /// <summary>
         ///     Sets a socket's blocking mode.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
@@ -458,6 +514,10 @@ namespace NativeSockets
             impl.SetReceiveTimeout = &SetReceiveTimeout;
             impl.Bind = &Bind;
             impl.Connect = &Connect;
+            impl.SetOption = &SetOption;
+            impl.GetOption = &GetOption;
+            impl.SetRawOption = &SetRawOption;
+            impl.GetRawOption = &GetRawOption;
             impl.SetBlocking = &SetBlocking;
             impl.Poll = &Poll;
             impl.PollFlags = &PollFlags;

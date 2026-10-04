@@ -17,7 +17,7 @@ namespace NativeSockets
         /// <summary>
         ///     The thread-local socket address used to send and receive.
         /// </summary>
-        [ThreadStatic] private static SocketAddress? _address;
+        [ThreadStatic] private static SocketAddress? _sendReceive;
 
         /// <summary>
         ///     Gets a reusable socket address for the specified address.
@@ -26,7 +26,7 @@ namespace NativeSockets
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
         private static SocketAddress GetSendToAddress(in NativeSocketAddress socketAddress)
         {
-            SocketAddress address = _address ??= new SocketAddress(AddressFamily.InterNetworkV6);
+            SocketAddress address = _sendReceive ??= new SocketAddress(AddressFamily.InterNetworkV6);
             int size = socketAddress.IsIpv4 ? 16 : 28;
             address.Size = size;
             socketAddress.AsReadOnlySpan().Slice(0, size).CopyTo(address.Buffer.Span);
@@ -40,7 +40,7 @@ namespace NativeSockets
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
         private static SocketAddress GetReceiveFromAddress(AddressFamily addressFamily)
         {
-            SocketAddress address = _address ??= new SocketAddress(AddressFamily.InterNetworkV6);
+            SocketAddress address = _sendReceive ??= new SocketAddress(AddressFamily.InterNetworkV6);
             address.Size = addressFamily == AddressFamily.InterNetwork ? 16 : 28;
             return address;
         }

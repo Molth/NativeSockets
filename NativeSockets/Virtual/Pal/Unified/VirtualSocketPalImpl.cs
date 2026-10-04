@@ -103,6 +103,74 @@ namespace NativeSockets
         public delegate* managed<VirtualSocket, NativeSocketAddress, SocketError> Connect;
 
         /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 The level and name values are mapped to their native
+        ///                 platform equivalents by the underlying socket layer.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The value bytes are passed through unmodified; the platform interprets the
+        ///                 buffer according to the mapped option.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
+        ///                 level and name is guaranteed.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        public delegate* managed<VirtualSocket, SocketOptionLevel, SocketOptionName, ReadOnlySpan<byte>, SocketError> SetOption;
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 The level and name values are mapped to their native
+        ///                 platform equivalents by the underlying socket layer.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The value buffer is passed through unmodified; the platform populates the
+        ///                 buffer according to the mapped option.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
+        ///                 level and name is guaranteed.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        public delegate* managed<VirtualSocket, SocketOptionLevel, SocketOptionName, ref Span<byte>, SocketError> GetOption;
+
+        /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        public delegate* managed<VirtualSocket, int, int, ReadOnlySpan<byte>, SocketError> SetRawOption;
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        public delegate* managed<VirtualSocket, int, int, ref Span<byte>, SocketError> GetRawOption;
+
+        /// <summary>
         ///     Sets a socket's blocking mode.
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>

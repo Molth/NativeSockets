@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security;
 
 // ReSharper disable ALL
@@ -16,19 +17,9 @@ namespace NativeSockets
     internal static partial class ManagedVirtualSocketPalImpl
     {
         /// <summary>
-        ///     The thread-local list of sockets to check for readability.
+        ///     The thread-local set of socket lists to check for readability, writability, and errors.
         /// </summary>
-        [ThreadStatic] private static List<Socket>? _checkRead;
-
-        /// <summary>
-        ///     The thread-local list of sockets to check for writability.
-        /// </summary>
-        [ThreadStatic] private static List<Socket>? _checkWrite;
-
-        /// <summary>
-        ///     The thread-local list of sockets to check for errors.
-        /// </summary>
-        [ThreadStatic] private static List<Socket>? _checkError;
+        [ThreadStatic] private static CheckLists _checkLists;
 
         /// <summary>
         ///     Closes a managed socket.
@@ -490,6 +481,227 @@ namespace NativeSockets
         }
 
         /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <param name="socket">The managed socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 The <paramref name="level" /> and <paramref name="name" /> values are mapped to their native
+        ///                 platform equivalents by the underlying socket layer.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The <paramref name="value" /> bytes are passed through unmodified; the platform interprets the
+        ///                 buffer according to the mapped option.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
+        ///                 <paramref name="level" /> and <paramref name="name" /> is guaranteed.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [return: MustBeUsed]
+        public static SocketError SetOption(Socket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value)
+        {
+            try
+            {
+                socket.SetSocketOption(level, name, value.ToArray());
+                return SocketError.Success;
+            }
+            catch (SocketException ex)
+            {
+                return ex.SocketErrorCode;
+            }
+            catch (ObjectDisposedException)
+            {
+                return SocketError.NotSocket;
+            }
+            catch
+            {
+                return SocketError.SocketError;
+            }
+        }
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <param name="socket">The managed socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The buffer to receive the option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 The <paramref name="level" /> and <paramref name="name" /> values are mapped to their native
+        ///                 platform equivalents by the underlying socket layer.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 The <paramref name="value" /> buffer is passed through unmodified; the platform populates the
+        ///                 buffer according to the mapped option.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
+        ///                 <paramref name="level" /> and <paramref name="name" /> is guaranteed.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [return: MustBeUsed]
+        public static SocketError GetOption(Socket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value)
+        {
+            try
+            {
+                Span<byte> bytes = socket.GetSocketOption(level, name, value.Length).AsSpan();
+                if (bytes.TryCopyTo(value))
+                {
+                    value = value.Slice(0, bytes.Length);
+                    return SocketError.Success;
+                }
+
+                return SocketError.NoBufferSpaceAvailable;
+            }
+            catch (SocketException ex)
+            {
+                return ex.SocketErrorCode;
+            }
+            catch (ObjectDisposedException)
+            {
+                return SocketError.NotSocket;
+            }
+            catch
+            {
+                return SocketError.SocketError;
+            }
+        }
+
+        /// <summary>
+        ///     Sets a socket option.
+        /// </summary>
+        /// <param name="socket">The managed socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 Not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [return: MustBeUsed]
+        public static SocketError SetRawOption(Socket socket, int level, int name, ReadOnlySpan<byte> value)
+        {
+#if NET5_0_OR_GREATER
+            try
+            {
+                socket.SetRawSocketOption(level, name, value);
+                return SocketError.Success;
+            }
+            catch (SocketException ex)
+            {
+                return ex.SocketErrorCode;
+            }
+            catch (ObjectDisposedException)
+            {
+                return SocketError.NotSocket;
+            }
+            catch
+            {
+                return SocketError.SocketError;
+            }
+#else
+            return SocketError.VersionNotSupported;
+#endif
+        }
+
+        /// <summary>
+        ///     Gets a socket option.
+        /// </summary>
+        /// <param name="socket">The managed socket.</param>
+        /// <param name="level">The option level.</param>
+        /// <param name="name">The option name.</param>
+        /// <param name="value">The buffer to receive the option value.</param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <remarks>
+        ///     <list type="bullet">
+        ///         <item>
+        ///             <description>
+        ///                 Not supported on .NET Standard 2.1; returns <see cref="SocketError.VersionNotSupported" />.
+        ///             </description>
+        ///         </item>
+        ///         <item>
+        ///             <description>
+        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///             </description>
+        ///         </item>
+        ///     </list>
+        /// </remarks>
+        [return: MustBeUsed]
+        public static SocketError GetRawOption(Socket socket, int level, int name, ref Span<byte> value)
+        {
+#if NET5_0_OR_GREATER
+            try
+            {
+                int length = socket.GetRawSocketOption(level, name, value);
+                value = value.Slice(0, length);
+                return SocketError.Success;
+            }
+            catch (SocketException ex)
+            {
+                return ex.SocketErrorCode;
+            }
+            catch (ObjectDisposedException)
+            {
+                return SocketError.NotSocket;
+            }
+            catch
+            {
+                return SocketError.SocketError;
+            }
+#else
+            return SocketError.VersionNotSupported;
+#endif
+        }
+
+        /// <summary>
         ///     Sets a socket's blocking mode.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
@@ -588,7 +800,7 @@ namespace NativeSockets
             }
             else
             {
-                checkRead = _checkRead ??= new List<Socket>();
+                checkRead = _checkLists.CheckRead ??= new List<Socket>();
                 checkRead.Add(socket);
             }
 
@@ -598,7 +810,7 @@ namespace NativeSockets
             }
             else
             {
-                checkWrite = _checkWrite ??= new List<Socket>();
+                checkWrite = _checkLists.CheckWrite ??= new List<Socket>();
                 checkWrite.Add(socket);
             }
 
@@ -608,7 +820,7 @@ namespace NativeSockets
             }
             else
             {
-                checkError = _checkError ??= new List<Socket>();
+                checkError = _checkLists.CheckError ??= new List<Socket>();
                 checkError.Add(socket);
             }
 
@@ -858,6 +1070,28 @@ namespace NativeSockets
                 source.Slice(offset, length).CopyTo(destination[i].AsSpan());
                 offset += length;
             }
+        }
+
+        /// <summary>
+        ///     The lists of sockets to check for readability, writability, and errors.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CheckLists
+        {
+            /// <summary>
+            ///     The list of sockets to check for readability.
+            /// </summary>
+            public List<Socket>? CheckRead;
+
+            /// <summary>
+            ///     The list of sockets to check for writability.
+            /// </summary>
+            public List<Socket>? CheckWrite;
+
+            /// <summary>
+            ///     The list of sockets to check for errors.
+            /// </summary>
+            public List<Socket>? CheckError;
         }
     }
 }
