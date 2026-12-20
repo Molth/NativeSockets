@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.CompilerServices;
@@ -9,8 +9,8 @@ using System.Runtime.InteropServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Represents a native socket address structure that can hold
-    ///     either an <c>Ipv4</c> or <c>Ipv6</c> socket address.
+    ///     Represents a native socket address structure that can
+    ///     hold either an <c>Ipv4</c> or <c>Ipv6</c> socket address.
     /// </summary>
     /// <remarks>
     ///     <list type="bullet">
@@ -22,13 +22,14 @@ namespace NativeSockets
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 It is layout-explicit to allow direct interpretation as
-    ///                 a byte buffer or as a properly aligned structure for native calls.
+    ///                 It is layout-explicit to allow direct interpretation as a byte
+    ///                 buffer or as a properly aligned structure for native calls.
     ///             </description>
     ///         </item>
     ///         <item>
     ///             <description>
-    ///                 This type is used for low-level socket operations that require raw address handling without allocation.
+    ///                 This type is used for low-level socket operations
+    ///                 that require raw address handling without allocation.
     ///             </description>
     ///         </item>
     ///     </list>
@@ -39,49 +40,54 @@ namespace NativeSockets
         /// <summary>
         ///     The raw buffer containing the socket address bytes.
         /// </summary>
-        [FieldOffset(0)] private fixed byte _buffer[28];
+        [FieldOffset(0)]
+        private fixed byte _buffer[28];
 
         /// <summary>
         ///     The address family.
         /// </summary>
-        [FieldOffset(0)] private ushort _ss_family;
+        [FieldOffset(0)]
+        private ushort _ss_family;
 
         /// <summary>
         ///     The port number in network byte order.
         /// </summary>
-        [FieldOffset(2)] private ushort _ss_port;
+        [FieldOffset(2)]
+        private ushort _ss_port;
 
         /// <summary>
         ///     Represents a native Ipv4 socket address structure (<c>sockaddr_in</c>).
         /// </summary>
-        [FieldOffset(0)] private sockaddr_in4 _sin4;
+        [FieldOffset(0)]
+        private sockaddr_in4 _sin4;
 
         /// <summary>
         ///     Represents a native Ipv6 socket address structure (<c>sockaddr_in6</c>).
         /// </summary>
-        [FieldOffset(0)] private sockaddr_in6 _sin6;
+        [FieldOffset(0)]
+        private sockaddr_in6 _sin6;
 
         /// <summary>
         ///     Gets whether the socket address is an Ipv4 socket address.
         /// </summary>
-        public readonly bool IsIpv4 => _ss_family == SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V4;
+        public readonly bool IsIpv4 => I32.FromU16Unchecked(_ss_family) == I32.FromU16Unchecked(SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V4);
 
         /// <summary>
         ///     Gets whether the socket address is an Ipv6 socket address.
         /// </summary>
-        public readonly bool IsIpv6 => _ss_family == SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V6;
+        public readonly bool IsIpv6 => I32.FromU16Unchecked(_ss_family) == I32.FromU16Unchecked(SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V6);
 
         /// <summary>
-        ///     Gets whether the socket address is an Ipv4-mapped Ipv6 socket address.
+        ///     Gets whether the socket address contains an Ipv4-mapped Ipv6 ip.
         /// </summary>
-        /// <returns>
-        ///     Returns true if the socket address is an Ipv4-mapped Ipv6 socket address;
-        ///     otherwise, false.
-        /// </returns>
-        public readonly bool IsIpv4MappedToIpv6 => IsIpv6 && WinSock2.IsIpv4MappedToIpv6(ref Unsafe.AsRef(in _sin6.sin6_addr[0]));
+        /// <value>
+        ///     <see langword="true" /> if the socket address contains an
+        ///     Ipv4-mapped Ipv6 ip; otherwise, <see langword="false" />.
+        /// </value>
+        public readonly bool IsIpv4MappedToIpv6 => IsIpv6 && WinSock2.IsIpv4MappedToIpv6(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref Unsafe.AsRef(in this)), Isize.FromI32Unchecked(8)));
 
         /// <summary>
-        ///     Gets the address family of the socket address.
+        ///     Gets or sets the address family of the socket address.
         /// </summary>
         public AddressFamily Family
         {
@@ -90,14 +96,14 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Gets the ip of the socket address.
+        ///     Gets the ip of the socket address as bytes in network byte order.
         /// </summary>
-        public Span<byte> Ip => AsSpan().Slice(IsIpv6 ? 8 : IsIpv4 ? 4 : 0, IsIpv6 ? 16 : IsIpv4 ? 4 : 0);
+        public Span<byte> Ip => IsIpv6 ? AsSpan().Slice(8, 16) : IsIpv4 ? AsSpan().Slice(4, 4) : default;
 
         /// <summary>
         ///     Gets or sets the port number of the socket address.
         /// </summary>
-        /// <returns>An unsigned integer value indicating the port number of the socket address.</returns>
+        /// <value>An unsigned integer value indicating the port number of the socket address.</value>
         public ushort Port
         {
             readonly get => WinSock2.NET_TO_HOST_16(_ss_port);
@@ -107,7 +113,7 @@ namespace NativeSockets
         /// <summary>
         ///     Gets or sets the Ipv6 socket address scope id.
         /// </summary>
-        /// <returns>An unsigned integer that specifies the scope id of the socket address.</returns>
+        /// <value>An unsigned integer that specifies the scope id of the socket address.</value>
         public uint ScopeId
         {
             readonly get => _sin6.sin6_scope_id;
@@ -115,28 +121,28 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Gets the underlying buffer size of this.
+        ///     Gets the size of the socket address in bytes.
         /// </summary>
-        /// <returns>The underlying buffer size of this.</returns>
+        /// <value>The size of the socket address in bytes, or 0 if the address family is not supported.</value>
         public readonly int Size => IsIpv6 ? 28 : IsIpv4 ? 16 : 0;
 
         /// <summary>
         ///     Gets or sets the specified index element in the underlying buffer.
         /// </summary>
         /// <param name="index">The array index element of the desired information.</param>
-        /// <returns>The value of the specified index element in the underlying buffer.</returns>
+        /// <value>The value of the specified index element in the underlying buffer.</value>
         /// <exception cref="ArgumentOutOfRangeException">The specified index does not exist in the buffer.</exception>
         public byte this[int index]
         {
             readonly get
             {
-                ThrowHelpers.ThrowIfGreaterThanOrEqual((uint)index, (uint)Size, ExceptionArgument.index);
-                return _buffer[index];
+                ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(Size), ExceptionArgument.index);
+                return Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref Unsafe.AsRef(in this)), Isize.FromI32Unchecked(index));
             }
             set
             {
-                ThrowHelpers.ThrowIfGreaterThanOrEqual((uint)index, (uint)Size, ExceptionArgument.index);
-                _buffer[index] = value;
+                ThrowHelpers.ThrowIfGreaterThanOrEqual(U32.FromI32Unchecked(index), U32.FromI32Unchecked(Size), ExceptionArgument.index);
+                Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref Unsafe.AsRef(in this)), Isize.FromI32Unchecked(index)) = value;
             }
         }
 
@@ -153,6 +159,8 @@ namespace NativeSockets
         /// <summary>
         ///     Returns a debug-friendly representation of the raw socket address bytes.
         /// </summary>
+        /// <returns>A debug-friendly representation of the raw socket address bytes.</returns>
+        [SkipLocalsInit]
         private readonly string GetDebugView()
         {
             Span<char> chars = stackalloc char[NativeSocketAddressPal.MAX_STACKALLOC_FORMAT_CHARS];
@@ -165,29 +173,35 @@ namespace NativeSockets
         /// </summary>
         /// <returns>A span of bytes.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref _buffer[0], 28);
+        public Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.As<NativeSocketAddress, byte>(ref Unsafe.AsRef(in this)), 28);
 
         /// <summary>
         ///     Returns a read-only span that represents the raw (28 bytes) buffer of the socket address.
         /// </summary>
         /// <returns>A read-only span of bytes.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef(in _buffer[0]), 28);
+        public readonly ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.As<NativeSocketAddress, byte>(ref Unsafe.AsRef(in this)), 28);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
+        /// <param name="other">The value to compare with this instance.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public readonly bool Equals(NativeSocketAddress other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        public readonly bool Equals(NativeSocketAddress other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
-        ///     Compares the current instance with another object of the same type and returns an integer that indicates
-        ///     whether the current instance precedes, follows, or occurs in the same position in the sort order as the other
-        ///     object.
+        ///     Compares the current instance with another object of the same type and
+        ///     returns an integer that indicates whether the current instance precedes,
+        ///     follows, or occurs in the same position in the sort order as the other object.
         /// </summary>
         /// <param name="other">An object to compare with this instance.</param>
         /// <returns>
-        ///     A value that indicates the relative order of the objects being compared. The return value has these meanings:
+        ///     A value that indicates the relative order of the objects
+        ///     being compared. The return value has these meanings:
         ///     <list type="table">
         ///         <listheader>
         ///             <term> Value</term><description> Meaning</description>
@@ -198,7 +212,9 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <term> Zero</term>
-        ///             <description> This instance occurs in the same position in the sort order as <paramref name="other" />.</description>
+        ///             <description>
+        ///                 This instance occurs in the same position in the sort order as <paramref name="other" />.
+        ///             </description>
         ///         </item>
         ///         <item>
         ///             <term> Greater than zero</term>
@@ -206,35 +222,55 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </returns>
-        public readonly int CompareTo(NativeSocketAddress other) => SpanHelpers.Compare(ref Unsafe.AsRef(in this), ref other);
+        public readonly int CompareTo(NativeSocketAddress other) => NativeBitwise.Compare(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
+        /// <param name="obj">The object to compare with this instance.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public readonly override bool Equals(object? obj) => obj is NativeSocketAddress other && other.Equals(this);
 
         /// <summary>
         ///     Returns the hash code for this instance.
         /// </summary>
+        /// <returns>The hash code for this instance.</returns>
         public readonly override int GetHashCode() => NativeHashCode.GetHashCode(this);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
+        /// <param name="left">The first value to compare.</param>
+        /// <param name="right">The second value to compare.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public static bool operator ==(NativeSocketAddress left, NativeSocketAddress right) => left.Equals(right);
 
         /// <summary>
         ///     Indicates whether the current object is not equal to another object.
         /// </summary>
+        /// <param name="left">The first value to compare.</param>
+        /// <param name="right">The second value to compare.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is not equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public static bool operator !=(NativeSocketAddress left, NativeSocketAddress right) => !left.Equals(right);
 
         /// <summary>
         ///     Returns the string representation of this instance in <see cref="IPEndPoint" /> format.
         /// </summary>
+        /// <returns>The string representation of this instance in <see cref="IPEndPoint" /> format.</returns>
+        [SkipLocalsInit]
         public readonly override string ToString()
         {
             Span<char> chars = stackalloc char[NativeSocketAddressPal.MAX_STACKALLOC_FORMAT_CHARS];
-            SocketError error = NativeSocketAddressPal.FormatAsIpEndPoint(ref chars, this);
+            var error = NativeSocketAddressPal.FormatAsIpEndPoint(ref chars, this);
             return error == SocketError.Success ? chars.ToString() : error.ToString();
         }
 
@@ -242,7 +278,7 @@ namespace NativeSockets
         ///     Deserializes a <see cref="NativeSocketAddress" /> from the specified byte span.
         /// </summary>
         /// <param name="bytes">The byte span containing the serialized socket address.</param>
-        /// <param name="result">When this method returns, contains the deserialized socket address.</param>
+        /// <param name="result">When this method returns successfully, contains the deserialized socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -255,6 +291,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError Deserialize(ReadOnlySpan<byte> bytes, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -265,7 +302,7 @@ namespace NativeSockets
         ///     Tries to parse an <see cref="IPEndPoint" /> string into a <see cref="NativeSocketAddress" />.
         /// </summary>
         /// <param name="ipEndPointText">The <see cref="IPEndPoint" /> string to parse.</param>
-        /// <param name="result">When this method returns, contains the parsed socket address.</param>
+        /// <param name="result">When this method returns successfully, contains the parsed socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -276,34 +313,32 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 For Ipv4, the format is <c>x.x.x.x:port</c> (e.g. <c>127.0.0.1:12345</c>).
+        ///                 An Ipv4 socket address can use dotted-decimal text, for example <c>127.0.0.1:12345</c>.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 For Ipv6, the ip must be enclosed in brackets and followed by <c>:port</c>
-        ///                 (e.g. <c>[::1]:12345</c>). <br />
-        ///                 An unbracketed Ipv6 address such as <c>::1:12345</c> is rejected.
+        ///                 For Ipv6, the ip must be enclosed in brackets and followed
+        ///                 by <c>:port</c> (e.g. <c>[::1]:12345</c>). <br /> An
+        ///                 unbracketed Ipv6 ip such as <c>::1:12345</c> is rejected.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Supports Ipv6 scope id parsing:
-        ///                 the text after <c>%</c> may be either a numeric value or an interface name
-        ///                 (e.g. <c>[::1%eth0]:12345</c>). <br />
-        ///                 An empty scope id after <c>%</c> is not accepted.
+        ///                 Supports Ipv6 scope id parsing: the text after <c>%</c> may be either
+        ///                 a numeric value or an interface name (e.g. <c>[::1%eth0]:12345</c>).
+        ///                 <br /> An empty scope id after <c>%</c> is not accepted.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Unlike the standard library, which silently ignores a malformed scope id and returns success
-        ///                 with the scope id set to <c>0</c>, <br />
-        ///                 this implementation returns <see cref="SocketError.InvalidArgument" />
-        ///                 when the scope id text is neither a valid number nor a resolvable interface name.
+        ///                 Returns <see cref="SocketError.InvalidArgument" /> if the scope id is neither a
+        ///                 valid number nor a resolvable interface name.
         ///             </para>
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         public static SocketError TryParse(ReadOnlySpan<char> ipEndPointText, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -311,12 +346,12 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Tries to parse an <see cref="IPAddress" /> string into a <see cref="NativeSocketAddress" />,
-        ///     using the specified port.
+        ///     Tries to parse an <see cref="IPAddress" /> string into a
+        ///     <see cref="NativeSocketAddress" />, using the specified port.
         /// </summary>
         /// <param name="ipAddressText">The <see cref="IPAddress" /> string to parse.</param>
         /// <param name="port">The port number.</param>
-        /// <param name="result">When this method returns, contains the parsed socket address.</param>
+        /// <param name="result">When this method returns successfully, contains the parsed socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -327,22 +362,20 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Supports Ipv6 scope id parsing:
-        ///                 the text after <c>%</c> may be either a numeric value or an interface name
-        ///                 (e.g. <c>[::1%eth0]:12345</c>). <br />
-        ///                 An empty scope id after <c>%</c> is not accepted.
+        ///                 Supports Ipv6 scope id parsing: the text after <c>%</c> may be either
+        ///                 a numeric value or an interface name (e.g. <c>[::1%eth0]</c>).
+        ///                 <br /> An empty scope id after <c>%</c> is not accepted.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Unlike the standard library, which silently ignores a malformed scope id and returns success
-        ///                 with the scope id set to <c>0</c>, <br />
-        ///                 this implementation returns <see cref="SocketError.InvalidArgument" />
-        ///                 when the scope id text is neither a valid number nor a resolvable interface name.
+        ///                 Returns <see cref="SocketError.InvalidArgument" /> if the scope id is neither a
+        ///                 valid number nor a resolvable interface name.
         ///             </para>
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         public static SocketError TryParseIpAddress(ReadOnlySpan<char> ipAddressText, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -353,9 +386,12 @@ namespace NativeSockets
         ///     Populates a <see cref="NativeSocketAddress" /> from the specified <see cref="IPEndPoint" />.
         /// </summary>
         /// <param name="ipEndPoint">The <see cref="IPEndPoint" /> to copy from.</param>
-        /// <param name="result">When this method returns, contains the populated <see cref="NativeSocketAddress" />.</param>
+        /// <param name="result">
+        ///     When this method returns successfully, contains the populated <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipEndPoint" /> is null.</exception>
+        [SkipLocalsInit]
         public static SocketError FromIpEndPoint(IPEndPoint ipEndPoint, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -367,9 +403,12 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipAddress">The <see cref="IPAddress" /> to copy from.</param>
         /// <param name="port">The port number.</param>
-        /// <param name="result">When this method returns, contains the populated <see cref="NativeSocketAddress" />.</param>
+        /// <param name="result">
+        ///     When this method returns successfully, contains the populated <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipAddress" /> is null.</exception>
+        [SkipLocalsInit]
         public static SocketError FromIpAddress(IPAddress ipAddress, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -380,9 +419,12 @@ namespace NativeSockets
         ///     Populates a <see cref="NativeSocketAddress" /> from the specified <see cref="SocketAddress" />.
         /// </summary>
         /// <param name="socketAddress">The <see cref="SocketAddress" /> to copy from.</param>
-        /// <param name="result">When this method returns, contains the populated <see cref="NativeSocketAddress" />.</param>
+        /// <param name="result">
+        ///     When this method returns successfully, contains the populated <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="socketAddress" /> is null.</exception>
+        [SkipLocalsInit]
         public static SocketError FromSocketAddress(SocketAddress socketAddress, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -394,9 +436,12 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ip">The ip as a span of characters.</param>
         /// <param name="port">The port number.</param>
-        /// <param name="result">When this method returns, contains the populated <see cref="NativeSocketAddress" />.</param>
-        /// <returns><see cref="SocketError.Success" /> if successful; otherwise an error code.</returns>
+        /// <param name="result">
+        ///     When this method returns successfully, contains the populated <see cref="NativeSocketAddress" />.
+        /// </param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError FromIpIpv4(ReadOnlySpan<char> ip, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -406,11 +451,13 @@ namespace NativeSockets
         /// <summary>
         ///     Populates a <see cref="NativeSocketAddress" /> from the specified Ipv6 ip, port, and scope id.
         /// </summary>
-        /// <param name="ip">The ip as a span of characters.</param>
+        /// <param name="ip">The Ipv6 ip as text, without a scope id.</param>
         /// <param name="port">The port number.</param>
         /// <param name="scopeId">The Ipv6 scope id.</param>
-        /// <param name="result">When this method returns, contains the populated <see cref="NativeSocketAddress" />.</param>
-        /// <returns><see cref="SocketError.Success" /> if successful; otherwise an error code.</returns>
+        /// <param name="result">
+        ///     When this method returns successfully, contains the populated <see cref="NativeSocketAddress" />.
+        /// </param>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -420,15 +467,13 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Does not accept Ipv4 ips. <br />
-        ///                 To create an Ipv4-mapped Ipv6 socket address,
-        ///                 call <see cref="NativeSocketAddress.FromIpIpv4" /> followed by
-        ///                 <see cref="NativeSocketAddressExtensions.MapToIpv6" />.
+        ///                 Accepts Ipv6 text with an embedded Ipv4 ip, but not a standalone Ipv4 ip.
         ///             </para>
         ///         </item>
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError FromIpIpv6(ReadOnlySpan<char> ip, ushort port, uint scopeId, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);

@@ -12,8 +12,8 @@ namespace NativeSockets
     internal static class WindowsSocketFlags
     {
         /// <summary>
-        ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native Windows integer representation for send operations.
+        ///     Converts a managed <see cref="SocketFlags" /> value to its
+        ///     native Windows integer representation for send operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -21,8 +21,8 @@ namespace NativeSockets
         public static SocketFlags ToNativeSendSocketFlags(SocketFlags stdFlags) => stdFlags & (SocketFlags)SF_MSG_DONTROUTE;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native Windows integer representation for receive operations.
+        ///     Converts a managed <see cref="SocketFlags" /> value to its
+        ///     native Windows integer representation for receive operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -30,8 +30,8 @@ namespace NativeSockets
         public static SocketFlags ToNativeReceiveSocketFlags(SocketFlags stdFlags) => stdFlags & (SocketFlags)SF_MSG_PEEK;
 
         /// <summary>
-        ///     Converts a native Windows socket flag integer value to
-        ///     a managed <see cref="SocketFlags" /> for receive operations.
+        ///     Converts a native Windows socket flag integer value to a
+        ///     managed <see cref="SocketFlags" /> value for receive operations.
         /// </summary>
         /// <param name="nativeFlags">The native integer value.</param>
         /// <returns>The managed <see cref="SocketFlags" /> value.</returns>

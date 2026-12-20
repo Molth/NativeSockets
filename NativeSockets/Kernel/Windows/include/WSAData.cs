@@ -5,8 +5,7 @@
 namespace NativeSockets
 {
     /// <summary>
-    ///     A dummy structure used for WSAStartup data.
-    ///     The actual content is not required for this implementation.
+    ///     A dummy structure used for WSAStartup data. The actual content is not required for this implementation.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Size = 408)]
     internal struct WSAData

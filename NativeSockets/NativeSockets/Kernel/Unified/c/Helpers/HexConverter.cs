@@ -40,20 +40,25 @@ namespace NativeSockets
         /// <param name="c">The character code point.</param>
         /// <returns>The numeric value 0-15, or 0xFF if the character is not a hexadecimal digit.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int FromChar(int c) => c >= CharToHexLookup.Length ? 0xFF : CharToHexLookup[c];
+        public static int FromChar(int c) => c >= CharToHexLookup.Length ? 0xFF : I32.FromU8Unchecked(CharToHexLookup[c]);
 
         /// <summary>
         ///     Returns whether the given character is a hexadecimal digit.
         /// </summary>
+        /// <param name="c">The character code point.</param>
+        /// <returns>
+        ///     <see langword="true" /> if <paramref name="c" /> is a
+        ///     hexadecimal digit; otherwise, <see langword="false" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsHexChar(int c)
         {
             if (Environment.Is64BitProcess)
             {
-                ulong i = (uint)c - '0';
-                ulong shift = 18428868213665201664UL << (int)i;
-                ulong mask = i - 64;
-                return (long)(shift & mask) < 0;
+                var i = U64.FromU32Unchecked(U32.FromI32Unchecked(c).WrappingSub(U32.FromCharUnchecked('0')));
+                var shift = 18428868213665201664UL << I32.FromU64Unchecked(i);
+                var mask = i.WrappingSub(64UL);
+                return I64.FromU64Unchecked(shift & mask) < 0L;
             }
 
             return FromChar(c) != 0xFF;
@@ -62,14 +67,17 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a nibble (0-15) to its lowercase hexadecimal character.
         /// </summary>
+        /// <param name="value">The nibble value to convert.</param>
+        /// <returns>The lowercase hexadecimal character for <paramref name="value" />.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static char ToCharLower(int value)
         {
             value &= 0xF;
-            value += '0';
-            if (value > '9')
-                value += 'a' - ('9' + 1);
-            return (char)value;
+            value = value.WrappingAdd(I32.FromCharUnchecked('0'));
+            if (value > I32.FromCharUnchecked('9'))
+                value = value.WrappingAdd(I32.FromCharUnchecked('a').WrappingSub(I32.FromCharUnchecked('9').WrappingAdd(1)));
+
+            return Char.FromI32Unchecked(value);
         }
     }
 }

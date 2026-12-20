@@ -29,18 +29,18 @@ namespace NativeSockets
         /// </summary>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<Socket, ReadOnlySpan<byte>, SocketFlags, in NativeSocketAddress, out SocketError, int> SendTo;
 
         /// <summary>
-        ///     Receives data from a socket address, filling the provided socket address.
+        ///     Receives data and the sender's socket address.
         /// </summary>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<Socket, Span<byte>, SocketFlags, out NativeSocketAddress, out SocketError, int> ReceiveFrom;
 
@@ -49,8 +49,8 @@ namespace NativeSockets
         /// </summary>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<Socket, ReadOnlySpan<NativeIoSlice>, SocketFlags, out SocketError, int> SendVectored;
 
@@ -59,8 +59,8 @@ namespace NativeSockets
         /// </summary>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<Socket, ReadOnlySpan<NativeIoSlice>, SocketFlags, in NativeSocketAddress, out SocketError, int> SendToVectored;
 
@@ -72,15 +72,14 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 If the data was truncated, the returned value is <c>-1</c> and the socket
+        ///                 error is <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -88,22 +87,21 @@ namespace NativeSockets
         public delegate* managed<Socket, Span<NativeIoSlice>, SocketFlags, out SocketError, int> ReceiveVectored;
 
         /// <summary>
-        ///     Receives data into multiple buffers from a socket address.
+        ///     Receives data into multiple buffers and obtains the sender's socket address.
         /// </summary>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 If the data was truncated, the returned value is <c>-1</c> and the socket
+        ///                 error is <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>

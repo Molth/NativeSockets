@@ -1,0 +1,39 @@
+using System.Runtime.CompilerServices;
+
+// ReSharper disable ALL
+
+namespace NativeSockets
+{
+    /// <summary>
+    ///     Provides wrapping arithmetic helpers for 32-bit unsigned integers.
+    /// </summary>
+    internal static class U32Extensions
+    {
+        /// <summary>
+        ///     Adds two values using unchecked arithmetic and allows the result to wrap around.
+        /// </summary>
+        /// <param name="value">The first value.</param>
+        /// <param name="other">The value to add.</param>
+        /// <returns>The wrapped sum.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static uint WrappingAdd(this uint value, uint other) => unchecked(value + other);
+
+        /// <summary>
+        ///     Subtracts one value from another using unchecked arithmetic and allows the result to wrap around.
+        /// </summary>
+        /// <param name="value">The value from which to subtract.</param>
+        /// <param name="other">The value to subtract.</param>
+        /// <returns>The wrapped difference.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static uint WrappingSub(this uint value, uint other) => unchecked(value - other);
+
+        /// <summary>
+        ///     Multiplies two values using unchecked arithmetic and allows the result to wrap around.
+        /// </summary>
+        /// <param name="value">The first value.</param>
+        /// <param name="other">The value to multiply.</param>
+        /// <returns>The wrapped product.</returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static uint WrappingMul(this uint value, uint other) => unchecked(value * other);
+    }
+}

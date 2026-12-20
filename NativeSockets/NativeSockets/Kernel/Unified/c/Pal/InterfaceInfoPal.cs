@@ -11,8 +11,8 @@ namespace NativeSockets
     internal static unsafe class InterfaceInfoPal
     {
         /// <summary>
-        ///     Resolves a network interface name to its interface index, which is used as the Ipv6 scope id
-        ///     for link‑local and site‑local addresses.
+        ///     Resolves a network interface name to its interface index, which is
+        ///     used as the Ipv6 scope id for link‑local and site‑local addresses.
         /// </summary>
         private static delegate* managed<ReadOnlySpan<char>, uint> _InterfaceNameToIndex;
 
@@ -23,25 +23,28 @@ namespace NativeSockets
 
         /// <summary>
         ///     Attempts to parse an Ipv6 scope id from the specified text,
-        ///     which may be either a numeric value
-        ///     or a network interface name.
+        ///     which may be either a numeric value or a network interface name.
         /// </summary>
         /// <param name="scopeIdText">The text to parse.</param>
         /// <param name="scopeId">
-        ///     When this method returns, contains the parsed scope id on success;
-        ///     otherwise, 0.
+        ///     When this method returns, contains the parsed scope id on success; otherwise, 0.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> if the scope id was successfully parsed;
-        ///     otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the scope id was successfully parsed; otherwise, <see langword="false" />.
         /// </returns>
         public static bool TryParseScopeId(ReadOnlySpan<char> scopeIdText, out uint scopeId)
         {
+            if (scopeIdText.Length == 0)
+            {
+                scopeId = 0U;
+                return false;
+            }
+
             if (uint.TryParse(scopeIdText, NumberStyles.None, CultureInfo.InvariantCulture, out scopeId))
                 return true;
 
-            uint interfaceIndex = InterfaceNameToIndex(scopeIdText);
-            if (interfaceIndex == 0)
+            var interfaceIndex = InterfaceNameToIndex(scopeIdText);
+            if (interfaceIndex == 0U)
                 return false;
 
             scopeId = interfaceIndex;
@@ -49,8 +52,8 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Resolves a network interface name to its interface index, which is used as the Ipv6 scope id
-        ///     for link‑local and site‑local addresses.
+        ///     Resolves a network interface name to its interface index, which is
+        ///     used as the Ipv6 scope id for link‑local and site‑local addresses.
         /// </summary>
         /// <param name="interfaceName">The name of the network interface.</param>
         /// <returns>The interface index on success; otherwise 0.</returns>

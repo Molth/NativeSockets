@@ -55,12 +55,11 @@ namespace NativeSockets
         public static uint NET_TO_HOST_32(uint network) => BitConverter.IsLittleEndian ? BinaryPrimitives.ReverseEndianness(network) : network;
 
         /// <summary>
-        ///     Gets whether the ip is an Ipv4-mapped Ipv6 ip.
+        ///     Determines whether the ip has the Ipv4-mapped Ipv6 prefix.
         /// </summary>
-        /// <param name="ipv6Addr">The 12‑byte span containing the Ipv4‑mapped Ipv6 ip.</param>
+        /// <param name="ipv6Addr">A reference to the first byte of the 12-byte prefix to check.</param>
         /// <returns>
-        ///     Returns true if the ip is an Ipv4-mapped Ipv6 ip;
-        ///     otherwise, false.
+        ///     <see langword="true" /> if the prefix matches; otherwise, <see langword="false" />.
         /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool IsIpv4MappedToIpv6(ref byte ipv6Addr) => MemoryMarshal.CreateReadOnlySpan(ref ipv6Addr, 12).SequenceEqual(AF_INET_4_MAPPED_AF_INET_6_PREFIX);
@@ -68,8 +67,8 @@ namespace NativeSockets
         /// <summary>
         ///     Maps the Ipv4 ip to an Ipv4‑mapped Ipv6 ip.
         /// </summary>
-        /// <param name="ipv6Addr">The 16‑byte span containing the Ipv4‑mapped Ipv6 ip.</param>
-        /// <param name="ipv4Addr">The 4‑byte span containing the Ipv4 ip.</param>
+        /// <param name="ipv6Addr">The 16-byte destination for the Ipv4-mapped Ipv6 ip.</param>
+        /// <param name="ipv4Addr">The 4-byte source containing the Ipv4 ip.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void MapIpv4ToIpv6(Span<byte> ipv6Addr, ReadOnlySpan<byte> ipv4Addr)
         {
@@ -80,8 +79,8 @@ namespace NativeSockets
         /// <summary>
         ///     Maps the Ipv4‑mapped Ipv6 ip to an Ipv4 ip.
         /// </summary>
-        /// <param name="ipv4Addr">The 4‑byte span containing the Ipv4 ip.</param>
-        /// <param name="ipv6Addr">The 16‑byte span containing the Ipv4‑mapped Ipv6 ip.</param>
+        /// <param name="ipv4Addr">The 4-byte destination for the Ipv4 ip.</param>
+        /// <param name="ipv6Addr">The 16-byte source containing the Ipv4-mapped Ipv6 ip.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void MapIpv4MappedIpv6ToIpv4(Span<byte> ipv4Addr, ReadOnlySpan<byte> ipv6Addr) => ipv6Addr.Slice(12).CopyTo(ipv4Addr);
     }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static NativeSockets.WindowsNativeLibName;
 
@@ -16,11 +17,24 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a network interface name (such as "Ethernet" or "Wi-Fi") into its locally unique id (LUID).
         /// </summary>
-        /// <param name="__utf16_interfaceName_native">Pointer to a null-terminated UTF‑16 interface name string.</param>
+        /// <param name="__utf16_interfaceName_native">
+        ///     Pointer to a null-terminated UTF‑16 interface name string.
+        /// </param>
         /// <param name="__interfaceLuid_native">Pointer to a buffer that receives the interface LUID.</param>
         /// <returns>0 on success; a non-zero Windows error code on failure.</returns>
         [DllImport(DLL_NAME_IPHLPAPI, EntryPoint = "ConvertInterfaceNameToLuidW", CallingConvention = CALLING_CONVENTION)]
         private static extern uint _ConvertInterfaceNameToLuidW(char* __utf16_interfaceName_native, ulong* __interfaceLuid_native);
+
+        /// <summary>
+        ///     Converts a network interface alias (such as "Ethernet" or "Wi-Fi") into its locally unique id (LUID).
+        /// </summary>
+        /// <param name="__utf16_interfaceAlias_native">
+        ///     Pointer to a null-terminated UTF‑16 interface alias string.
+        /// </param>
+        /// <param name="__interfaceLuid_native">Pointer to a buffer that receives the interface LUID.</param>
+        /// <returns>0 on success; a non-zero Windows error code on failure.</returns>
+        [DllImport(DLL_NAME_IPHLPAPI, EntryPoint = "ConvertInterfaceAliasToLuid", CallingConvention = CALLING_CONVENTION)]
+        private static extern uint _ConvertInterfaceAliasToLuid(char* __utf16_interfaceAlias_native, ulong* __interfaceLuid_native);
 
         /// <summary>
         ///     Converts a network interface LUID into its interface index.
@@ -32,30 +46,31 @@ namespace NativeSockets
         private static extern uint _ConvertInterfaceLuidToIndex(ulong* __interfaceLuid_native, uint* __ifIndex_native);
 
         /// <summary>
-        ///     Resolves a network interface name to its interface index, which is used as the Ipv6 scope id
-        ///     for link‑local and site‑local addresses.
+        ///     Resolves a network interface name to its interface index, which is
+        ///     used as the Ipv6 scope id for link‑local and site‑local addresses.
         /// </summary>
         /// <param name="interfaceName">The name of the network interface.</param>
         /// <returns>The interface index on success; otherwise 0.</returns>
+        [SkipLocalsInit]
         public static uint InterfaceNameToIndex(ReadOnlySpan<char> interfaceName)
         {
-            int charCount = interfaceName.Length + 1;
+            var charCount = interfaceName.Length + 1;
 
-            ulong __interfaceLuid_native = 0;
+            var __interfaceLuid_native = 0UL;
 
-            using (NativeScopedArray<char> __buffers_native = new NativeScopedArray<char>(stackalloc char[256], charCount))
+            using (var __buffers_native = NativeScopedArray<char>.CreateOrFrom(stackalloc char[256], charCount))
             {
-                Span<char> buffer = __buffers_native.AsSpan();
+                var buffer = __buffers_native.AsSpan();
                 interfaceName.CopyTo(buffer);
                 buffer[^1] = '\0';
 
-                if (_ConvertInterfaceNameToLuidW(__buffers_native.Buffer, &__interfaceLuid_native) != 0)
-                    return 0;
+                if (_ConvertInterfaceAliasToLuid(__buffers_native.Buffer, &__interfaceLuid_native) != 0U && _ConvertInterfaceNameToLuidW(__buffers_native.Buffer, &__interfaceLuid_native) != 0U)
+                    return 0U;
             }
 
-            uint __interfaceIndex_native = 0;
+            var __interfaceIndex_native = 0U;
 
-            return _ConvertInterfaceLuidToIndex(&__interfaceLuid_native, &__interfaceIndex_native) == 0 ? __interfaceIndex_native : 0;
+            return _ConvertInterfaceLuidToIndex(&__interfaceLuid_native, &__interfaceIndex_native) == 0U ? __interfaceIndex_native : 0U;
         }
     }
 }

@@ -18,7 +18,7 @@ namespace NativeSockets
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError __GetLastSocketError()
         {
-            int errno = _errno();
+            var errno = _errno();
             return FromNativeErrno(errno);
         }
 

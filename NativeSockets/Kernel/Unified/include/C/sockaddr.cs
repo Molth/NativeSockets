@@ -7,8 +7,7 @@
 namespace NativeSockets
 {
     /// <summary>
-    ///     Represents a generic socket address structure used as a base
-    ///     for address family-specific structures.
+    ///     Represents a generic socket address structure used as a base for address family-specific structures.
     /// </summary>
     [StructLayout(LayoutKind.Explicit, Size = 16)]
     internal unsafe struct sockaddr
@@ -16,11 +15,13 @@ namespace NativeSockets
         /// <summary>
         ///     The address family (e.g., AF_INET, AF_INET6).
         /// </summary>
-        [FieldOffset(0)] public ushort sa_family;
+        [FieldOffset(0)]
+        public ushort sa_family;
 
         /// <summary>
         ///     The address data (14 bytes). Actual interpretation depends on the address family.
         /// </summary>
-        [FieldOffset(2)] public fixed byte sa_data[14];
+        [FieldOffset(2)]
+        public fixed byte sa_data[14];
     }
 }

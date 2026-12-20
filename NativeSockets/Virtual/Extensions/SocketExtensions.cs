@@ -25,15 +25,21 @@ namespace NativeSockets
         ///     Polls a socket for pending events.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="microseconds">The timeout in microseconds.</param>
+        /// <param name="microseconds">
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
+        ///     or <c>-1</c> to wait without a timeout.
+        /// </param>
         /// <param name="mode">The select mode.</param>
-        /// <param name="status">When this method returns, contains true if the socket is ready, false otherwise.</param>
+        /// <param name="status">
+        ///     On success, <see langword="true" /> if the socket is ready for the requested mode;
+        ///     otherwise, <see langword="false" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
-        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///     caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///     the returned socket error instead of ignoring or discarding it.
+        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -47,15 +53,21 @@ namespace NativeSockets
         ///     Polls a socket for pending events.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="microseconds">The timeout in microseconds.</param>
-        /// <param name="inFlags">The select mode.</param>
-        /// <param name="outFlags">When this method returns, contains the poll result flags.</param>
+        /// <param name="microseconds">
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
+        ///     or <c>-1</c> to wait without a timeout.
+        /// </param>
+        /// <param name="inFlags">The polling flags to check.</param>
+        /// <param name="outFlags">
+        ///     On success, the flags for ready events, or <see cref="SelectModeFlags.None" />
+        ///     if no requested events are ready.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
-        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///     caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///     the returned socket error instead of ignoring or discarding it.
+        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -79,23 +91,15 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -108,12 +112,12 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data from a socket address, filling the provided socket address.
+        ///     Receives data from a socket.
         /// </summary>
         /// <param name="socket">The socket.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="socket" /> is null.</exception>
@@ -121,23 +125,15 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -153,7 +149,7 @@ namespace NativeSockets
         ///     Sends data from multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
@@ -162,23 +158,15 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -194,7 +182,7 @@ namespace NativeSockets
         ///     Sends data from multiple buffers to a socket address.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketAddress">The destination socket address.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
@@ -204,23 +192,15 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -236,7 +216,7 @@ namespace NativeSockets
         ///     Receives data into multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
@@ -245,30 +225,22 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
+        ///                 If the data was truncated, the returned value is <c>-1</c> and
+        ///                 <paramref name="socketError" /> is <see cref="SocketError.MessageSize" />,
         ///                 even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -281,12 +253,12 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data into multiple buffers from a socket address.
+        ///     Receives data into multiple buffers from a socket.
         /// </summary>
         /// <param name="socket">The socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <exception cref="ArgumentNullException">Thrown if <paramref name="socket" /> is null.</exception>
@@ -294,30 +266,22 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
+        ///                 If the data was truncated, the returned value is <c>-1</c> and
+        ///                 <paramref name="socketError" /> is <see cref="SocketError.MessageSize" />,
         ///                 even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" /> and the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions are
-        ///                 caught and reported as the <see cref="SocketError" /> instead of being thrown; always check
-        ///                 the returned socket error instead of ignoring or discarding it.
+        ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
+        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>

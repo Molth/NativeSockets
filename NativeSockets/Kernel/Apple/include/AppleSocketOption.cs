@@ -11,26 +11,24 @@ namespace NativeSockets
     internal static class AppleSocketOption
     {
         /// <summary>
-        ///     Converts a managed <see cref="SocketOptionLevel" /> to the native Apple socket option level value.
+        ///     Converts a managed <see cref="SocketOptionLevel" /> value to the native Apple socket option level value.
         /// </summary>
         /// <param name="level">The managed socket option level.</param>
         /// <returns>
-        ///     The native integer value for the socket option level.
-        ///     On Apple platforms, <see cref="SocketOptionLevel.Socket" /> already equals SOL_SOCKET (0xffff),
-        ///     so no conversion is needed.
+        ///     The native integer value for the socket option level. On Apple platforms,
+        ///     <see cref="SocketOptionLevel.Socket" /> already equals SOL_SOCKET (0xffff), so no conversion is needed.
         /// </returns>
         public static int ToNativeSocketOptionLevel(SocketOptionLevel level) => (int)level;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketOptionName" /> to the native Apple socket option name value
-        ///     for the specified level, handling level‑specific mappings.
+        ///     Converts a managed <see cref="SocketOptionName" /> value to the native Apple socket
+        ///     option name value for the specified level, handling level‑specific mappings.
         /// </summary>
         /// <param name="level">The managed socket option level (must be the original managed enum value).</param>
         /// <param name="name">The managed socket option name.</param>
         /// <returns>
-        ///     The native integer value for the socket option name, or -1 when the option is not supported
-        ///     on Apple platforms. Returning -1 guarantees that the subsequent option call fails instead of
-        ///     passing through an unmapped value that could behave unexpectedly.
+        ///     The native integer value for the socket option name, or <c>-1</c>
+        ///     if there is no mapping for the specified level and name.
         /// </returns>
         public static int ToNativeSocketOptionName(SocketOptionLevel level, SocketOptionName name) => level switch
         {

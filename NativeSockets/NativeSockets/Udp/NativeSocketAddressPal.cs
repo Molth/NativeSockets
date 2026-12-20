@@ -15,16 +15,16 @@ namespace NativeSockets
     internal static class NativeSocketAddressPal
     {
         /// <summary>
-        ///     Size of the stack-allocated character buffer used when formatting a socket address as
-        ///     a socket address string. The longest possible output (an expanded Ipv6 ip with a
-        ///     scope id and port) is well under this size.
+        ///     Size of the stack-allocated character buffer used when formatting a
+        ///     socket address as a socket address string. The longest possible output
+        ///     (an expanded Ipv6 ip with a scope id and port) is well under this size.
         /// </summary>
         public const int MAX_STACKALLOC_FORMAT_CHARS = 256;
 
         /// <summary>
         ///     Tries to parse an <see cref="IPEndPoint" /> string into a <see cref="NativeSocketAddress" />.
         /// </summary>
-        /// <param name="destination">When this method returns, contains the parsed socket address.</param>
+        /// <param name="destination">When this method returns successfully, contains the parsed socket address.</param>
         /// <param name="ipEndPointText">The <see cref="IPEndPoint" /> string to parse.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
@@ -36,30 +36,27 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 For Ipv4, the format is <c>x.x.x.x:port</c> (e.g. <c>127.0.0.1:12345</c>).
+        ///                 An Ipv4 socket address can use dotted-decimal text, for example <c>127.0.0.1:12345</c>.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 For Ipv6, the ip must be enclosed in brackets and followed by <c>:port</c>
-        ///                 (e.g. <c>[::1]:12345</c>). <br />
-        ///                 An unbracketed Ipv6 address such as <c>::1:12345</c> is rejected.
+        ///                 For Ipv6, the ip must be enclosed in brackets and followed
+        ///                 by <c>:port</c> (e.g. <c>[::1]:12345</c>). <br /> An
+        ///                 unbracketed Ipv6 ip such as <c>::1:12345</c> is rejected.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Supports Ipv6 scope id parsing:
-        ///                 the text after <c>%</c> may be either a numeric value or an interface name
-        ///                 (e.g. <c>[::1%eth0]:12345</c>). <br />
-        ///                 An empty scope id after <c>%</c> is not accepted.
+        ///                 Supports Ipv6 scope id parsing: the text after <c>%</c> may be either
+        ///                 a numeric value or an interface name (e.g. <c>[::1%eth0]:12345</c>).
+        ///                 <br /> An empty scope id after <c>%</c> is not accepted.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Unlike the standard library, which silently ignores a malformed scope id and returns success
-        ///                 with the scope id set to <c>0</c>, <br />
-        ///                 this implementation returns <see cref="SocketError.InvalidArgument" />
-        ///                 when the scope id text is neither a valid number nor a resolvable interface name.
+        ///                 Returns <see cref="SocketError.InvalidArgument" /> if the scope id is neither a
+        ///                 valid number nor a resolvable interface name.
         ///             </para>
         ///         </item>
         ///     </list>
@@ -69,18 +66,18 @@ namespace NativeSockets
             if (ipEndPointText.Length < 3)
                 return SocketError.InvalidArgument;
 
-            if (ipEndPointText[0] == '[')
+            if (I32.FromCharUnchecked(ipEndPointText[0]) == I32.FromCharUnchecked('['))
             {
-                int closeBracket = ipEndPointText.IndexOf(']');
-                if (closeBracket <= 2 || closeBracket >= ipEndPointText.Length - 2 || ipEndPointText[closeBracket + 1] != ':' || !ushort.TryParse(ipEndPointText.Slice(closeBracket + 2), NumberStyles.None, CultureInfo.InvariantCulture, out ushort port))
+                var closeBracket = ipEndPointText.IndexOf(']');
+                if (closeBracket <= 2 || closeBracket >= ipEndPointText.Length.WrappingSub(2) || I32.FromCharUnchecked(ipEndPointText[closeBracket.WrappingAdd(1)]) != I32.FromCharUnchecked(':') || !ushort.TryParse(ipEndPointText.Slice(closeBracket.WrappingAdd(2)), NumberStyles.None, CultureInfo.InvariantCulture, out var port))
                     return SocketError.InvalidArgument;
 
-                return TryParseIpAddress(ref destination, ipEndPointText.Slice(0, closeBracket + 1), port);
+                return TryParseIpAddress(ref destination, ipEndPointText.Slice(0, closeBracket.WrappingAdd(1)), port);
             }
             else
             {
-                int lastColon = ipEndPointText.LastIndexOf(':');
-                if (lastColon <= 0 || lastColon >= ipEndPointText.Length - 1 || ipEndPointText.Slice(0, lastColon).IndexOf(':') >= 0 || !ushort.TryParse(ipEndPointText.Slice(lastColon + 1), NumberStyles.None, CultureInfo.InvariantCulture, out ushort port))
+                var lastColon = ipEndPointText.LastIndexOf(':');
+                if (lastColon <= 0 || lastColon >= ipEndPointText.Length.WrappingSub(1) || ipEndPointText.Slice(0, lastColon).IndexOf(':') >= 0 || !ushort.TryParse(ipEndPointText.Slice(lastColon.WrappingAdd(1)), NumberStyles.None, CultureInfo.InvariantCulture, out var port))
                     return SocketError.InvalidArgument;
 
                 return TryParseIpAddress(ref destination, ipEndPointText.Slice(0, lastColon), port);
@@ -88,10 +85,10 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Tries to parse an <see cref="IPAddress" /> string into a <see cref="NativeSocketAddress" />,
-        ///     using the specified port.
+        ///     Tries to parse an <see cref="IPAddress" /> string into a
+        ///     <see cref="NativeSocketAddress" />, using the specified port.
         /// </summary>
-        /// <param name="destination">When this method returns, contains the parsed socket address.</param>
+        /// <param name="destination">When this method returns successfully, contains the parsed socket address.</param>
         /// <param name="ipAddressText">The <see cref="IPAddress" /> string to parse.</param>
         /// <param name="port">The port number.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
@@ -104,18 +101,15 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Supports Ipv6 scope id parsing:
-        ///                 the text after <c>%</c> may be either a numeric value or an interface name
-        ///                 (e.g. <c>[::1%eth0]:12345</c>). <br />
-        ///                 An empty scope id after <c>%</c> is not accepted.
+        ///                 Supports Ipv6 scope id parsing: the text after <c>%</c> may be either
+        ///                 a numeric value or an interface name (e.g. <c>[::1%eth0]</c>).
+        ///                 <br /> An empty scope id after <c>%</c> is not accepted.
         ///             </para>
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Unlike the standard library, which silently ignores a malformed scope id and returns success
-        ///                 with the scope id set to <c>0</c>, <br />
-        ///                 this implementation returns <see cref="SocketError.InvalidArgument" />
-        ///                 when the scope id text is neither a valid number nor a resolvable interface name.
+        ///                 Returns <see cref="SocketError.InvalidArgument" /> if the scope id is neither a
+        ///                 valid number nor a resolvable interface name.
         ///             </para>
         ///         </item>
         ///     </list>
@@ -124,19 +118,19 @@ namespace NativeSockets
         {
             if (ipAddressText.IndexOf(':') >= 0)
             {
-                uint scopeId = 0;
-                int percent = ipAddressText.IndexOf('%');
+                var scopeId = 0U;
+                var percent = ipAddressText.IndexOf('%');
                 if (percent >= 0)
                 {
-                    ReadOnlySpan<char> scopeIdText = ipAddressText.Slice(percent + 1);
-                    if (scopeIdText.Length > 0 && scopeIdText[^1] == ']')
-                        scopeIdText = scopeIdText.Slice(0, scopeIdText.Length - 1);
+                    var scopeIdText = ipAddressText.Slice(percent.WrappingAdd(1));
+                    if (scopeIdText.Length > 0 && I32.FromCharUnchecked(scopeIdText[^1]) == I32.FromCharUnchecked(']'))
+                        scopeIdText = scopeIdText.Slice(0, scopeIdText.Length.WrappingSub(1));
 
                     if (!InterfaceInfoPal.TryParseScopeId(scopeIdText, out scopeId))
                         return SocketError.InvalidArgument;
 
                     ipAddressText = ipAddressText.Slice(0, percent);
-                    if (ipAddressText.Length > 0 && ipAddressText[0] == '[')
+                    if (ipAddressText.Length > 0 && I32.FromCharUnchecked(ipAddressText[0]) == I32.FromCharUnchecked('['))
                         ipAddressText = ipAddressText.Slice(1);
                 }
 
@@ -149,11 +143,11 @@ namespace NativeSockets
         /// <summary>
         ///     Serializes a <see cref="NativeSocketAddress" /> into the specified byte span.
         /// </summary>
-        /// <param name="source">The socket address to serialize.</param>
         /// <param name="destination">
-        ///     The byte span to receive the serialized socket address. On return, it is sliced
-        ///     to the number of bytes actually written.
+        ///     The byte span to receive the serialized socket address. On
+        ///     success, it is sliced to the number of bytes actually written.
         /// </param>
+        /// <param name="source">The socket address to serialize.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -175,14 +169,14 @@ namespace NativeSockets
             if (!source.IsIpv4 && !source.IsIpv6)
                 return SocketError.AddressFamilyNotSupported;
 
-            ReadOnlySpan<byte> buffer = source.AsReadOnlySpan().Slice(0, source.IsIpv4 ? 8 : 28);
+            var buffer = source.AsReadOnlySpan().Slice(0, source.IsIpv4 ? 8 : 28);
             if (!buffer.TryCopyTo(destination))
                 return SocketError.NoBufferSpaceAvailable;
 
             if (source.IsIpv6)
-                Unsafe.WriteUnaligned(ref Unsafe.Add(ref MemoryMarshal.GetReference(destination), 24), WinSock2.HOST_TO_NET_32(source.ScopeId));
+                Unsafe.WriteUnaligned(ref Unsafe.AddByteOffset(ref MemoryMarshal.GetReference(destination), Isize.FromI32Unchecked(24)), WinSock2.HOST_TO_NET_32(source.ScopeId));
 
-            Unsafe.WriteUnaligned(ref MemoryMarshal.GetReference(destination), WinSock2.HOST_TO_NET_16((ushort)source.Family));
+            Unsafe.WriteUnaligned(ref MemoryMarshal.GetReference(destination), WinSock2.HOST_TO_NET_16(U16.FromI32Unchecked((int)source.Family)));
 
             destination = destination.Slice(0, buffer.Length);
             return SocketError.Success;
@@ -191,7 +185,7 @@ namespace NativeSockets
         /// <summary>
         ///     Deserializes a <see cref="NativeSocketAddress" /> from the specified byte span.
         /// </summary>
-        /// <param name="destination">When this method returns, contains the deserialized socket address.</param>
+        /// <param name="destination">When this method returns successfully, contains the deserialized socket address.</param>
         /// <param name="source">The byte span containing the serialized socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
@@ -210,7 +204,7 @@ namespace NativeSockets
             if (source.Length < 8)
                 return SocketError.NoBufferSpaceAvailable;
 
-            AddressFamily family = (AddressFamily)WinSock2.NET_TO_HOST_16(Unsafe.ReadUnaligned<ushort>(ref MemoryMarshal.GetReference(source)));
+            var family = (AddressFamily)WinSock2.NET_TO_HOST_16(Unsafe.ReadUnaligned<ushort>(ref MemoryMarshal.GetReference(source)));
 
             if (family != AddressFamily.InterNetwork && family != AddressFamily.InterNetworkV6)
                 return SocketError.AddressFamilyNotSupported;
@@ -220,12 +214,12 @@ namespace NativeSockets
 
             if (family == AddressFamily.InterNetwork)
             {
-                SpanHelpers.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref MemoryMarshal.GetReference(source), 8);
-                SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), 8), 0, 20);
+                UnsafeUtilities.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref MemoryMarshal.GetReference(source), Usize.FromI32Unchecked(8));
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), Isize.FromI32Unchecked(8)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(20));
             }
             else
             {
-                SpanHelpers.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref MemoryMarshal.GetReference(source), 28);
+                UnsafeUtilities.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref MemoryMarshal.GetReference(source), Usize.FromI32Unchecked(28));
                 destination.ScopeId = WinSock2.NET_TO_HOST_32(destination.ScopeId);
             }
 
@@ -234,92 +228,101 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Formats the <see cref="NativeSocketAddress" /> into the specified character buffer,
-        ///     as a debug-friendly representation of the raw socket address bytes.
+        ///     Formats the <see cref="NativeSocketAddress" /> into the specified character
+        ///     buffer, as a debug-friendly representation of the raw socket address bytes.
         /// </summary>
         /// <param name="destination">
-        ///     A caller-provided character buffer that receives the formatted output.
-        ///     The buffer is assumed to be large enough.
-        ///     On return, this reference is reassigned to the
-        ///     slice of the buffer that contains the formatted characters, i.e. it is trimmed
-        ///     to the exact written length.
+        ///     A caller-provided character buffer that receives the formatted output. The buffer is assumed
+        ///     to be large enough. On return, this reference is reassigned to the slice of the buffer
+        ///     that contains the formatted characters, i.e. it is trimmed to the exact written length.
         /// </param>
         /// <param name="source">A reference to the socket address to format.</param>
         public static void FormatDebugView(ref Span<char> destination, in NativeSocketAddress source)
         {
-            ReadOnlySpan<char> family = source.Family.ToString().AsSpan();
+            var family = source.Family.ToString().AsSpan();
 
             family.CopyTo(destination);
-            int length = family.Length;
+            var length = family.Length;
 
-            destination[length++] = ':';
+            destination[length] = ':';
+            length = length.WrappingAdd(1);
 
-            source.Size.TryFormat(destination.Slice(length), out int charsWritten, default, CultureInfo.InvariantCulture);
+            source.Size.TryFormat(destination.Slice(length), out var charsWritten, default, CultureInfo.InvariantCulture);
 
-            length += charsWritten;
+            length = length.WrappingAdd(charsWritten);
 
-            destination[length++] = ':';
-            destination[length++] = '{';
+            destination[length] = ':';
+            length = length.WrappingAdd(1);
+            destination[length] = '{';
+            length = length.WrappingAdd(1);
 
-            ReadOnlySpan<byte> buffer = source.AsReadOnlySpan().Slice(0, source.Size);
-            for (int i = 2; i < buffer.Length; ++i)
+            var buffer = source.AsReadOnlySpan().Slice(0, source.Size);
+            for (var i = 2; i < buffer.Length; i = i.WrappingAdd(1))
             {
                 if (i > 2)
-                    destination[length++] = ',';
+                {
+                    destination[length] = ',';
+                    length = length.WrappingAdd(1);
+                }
 
                 buffer[i].TryFormat(destination.Slice(length), out charsWritten, default, CultureInfo.InvariantCulture);
 
-                length += charsWritten;
+                length = length.WrappingAdd(charsWritten);
             }
 
-            destination[length++] = '}';
+            destination[length] = '}';
+            length = length.WrappingAdd(1);
 
             destination = destination.Slice(0, length);
         }
 
         /// <summary>
-        ///     Formats the <see cref="NativeSocketAddress" /> into the specified character buffer,
-        ///     as an <see cref="IPEndPoint" /> string.
+        ///     Formats the <see cref="NativeSocketAddress" /> into the specified
+        ///     character buffer, as an <see cref="IPEndPoint" /> string.
         /// </summary>
         /// <param name="destination">
-        ///     The buffer is assumed to be large enough.
-        ///     On return, this reference is reassigned to the
-        ///     slice of the buffer that contains the formatted characters, i.e. it is trimmed
-        ///     to the exact written length.
+        ///     The buffer must be large enough to hold the formatted string. On success, it is sliced to the
+        ///     number of characters written.
         /// </param>
         /// <param name="source">A reference to the socket address to format.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         public static SocketError FormatAsIpEndPoint(ref Span<char> destination, in NativeSocketAddress source)
         {
-            int length = 0;
+            var length = 0;
 
             if (source.IsIpv6)
-                destination[length++] = '[';
+            {
+                destination[length] = '[';
+                length = length.WrappingAdd(1);
+            }
 
-            Span<char> ip = destination.Slice(length);
-            SocketError error = source.GetIp(ref ip);
+            var ip = destination.Slice(length);
+            var error = source.GetIp(ref ip);
             if (error != SocketError.Success)
                 return error;
 
-            length += ip.Length;
+            length = length.WrappingAdd(ip.Length);
 
             int charsWritten;
 
             if (source.IsIpv6)
             {
-                if (source.ScopeId != 0)
+                if (source.ScopeId != 0U)
                 {
-                    destination[length++] = '%';
+                    destination[length] = '%';
+                    length = length.WrappingAdd(1);
                     source.ScopeId.TryFormat(destination.Slice(length), out charsWritten, default, CultureInfo.InvariantCulture);
-                    length += charsWritten;
+                    length = length.WrappingAdd(charsWritten);
                 }
 
-                destination[length++] = ']';
+                destination[length] = ']';
+                length = length.WrappingAdd(1);
             }
 
-            destination[length++] = ':';
+            destination[length] = ':';
+            length = length.WrappingAdd(1);
             source.Port.TryFormat(destination.Slice(length), out charsWritten, default, CultureInfo.InvariantCulture);
-            length += charsWritten;
+            length = length.WrappingAdd(charsWritten);
 
             destination = destination.Slice(0, length);
             return SocketError.Success;
@@ -332,7 +335,7 @@ namespace NativeSockets
         /// <param name="ipEndPoint">The <see cref="IPEndPoint" /> containing the ip and port.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipEndPoint" /> is null.</exception>
-        public static SocketError SetFromIpEndPoint(ref NativeSocketAddress destination, IPEndPoint ipEndPoint) => SetFromIpAddress(ref destination, ipEndPoint.Address, (ushort)ipEndPoint.Port);
+        public static SocketError SetFromIpEndPoint(ref NativeSocketAddress destination, IPEndPoint ipEndPoint) => SetFromIpAddress(ref destination, ipEndPoint.Address, U16.FromI32Unchecked(ipEndPoint.Port));
 
         /// <summary>
         ///     Populates a <see cref="NativeSocketAddress" /> from the specified <see cref="IPAddress" /> and port.
@@ -346,13 +349,13 @@ namespace NativeSockets
         {
             if (ipAddress.AddressFamily == AddressFamily.InterNetwork || ipAddress.AddressFamily == AddressFamily.InterNetworkV6)
             {
-                destination = new NativeSocketAddress();
+                destination = default;
                 destination.Family = ipAddress.AddressFamily;
                 destination.Port = port;
                 ipAddress.TryWriteBytes(destination.Ip, out _);
 
                 if (ipAddress.AddressFamily == AddressFamily.InterNetworkV6)
-                    destination.ScopeId = (uint)ipAddress.ScopeId;
+                    destination.ScopeId = U32.FromI64Unchecked(ipAddress.ScopeId);
 
                 return SocketError.Success;
             }
@@ -378,7 +381,7 @@ namespace NativeSockets
                     if (socketAddress.Family == AddressFamily.InterNetwork)
                     {
                         SocketAddressPal.CopyToBytesWithoutFamily(destination.AsSpan(), socketAddress, 8);
-                        SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), 8), 0, 20);
+                        UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), Isize.FromI32Unchecked(8)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(20));
                     }
                     else
                     {
@@ -400,8 +403,9 @@ namespace NativeSockets
         /// <param name="destination">The destination <see cref="NativeSocketAddress" /> to fill.</param>
         /// <param name="ip">The ip as a span of characters.</param>
         /// <param name="port">The port number.</param>
-        /// <returns><see cref="SocketError.Success" /> if successful; otherwise an error code.</returns>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError SetFromIpIpv4(ref NativeSocketAddress destination, ReadOnlySpan<char> ip, ushort port)
         {
             Unsafe.SkipInit(out sockaddr_in4 __socketAddress_native);
@@ -416,10 +420,10 @@ namespace NativeSockets
         ///     Sets the specified Ipv6 ip, port, and scope id on a <see cref="NativeSocketAddress" />.
         /// </summary>
         /// <param name="destination">The destination <see cref="NativeSocketAddress" /> to fill.</param>
-        /// <param name="ip">The ip as a span of characters.</param>
+        /// <param name="ip">The Ipv6 ip as text, without a scope id.</param>
         /// <param name="port">The port number.</param>
         /// <param name="scopeId">The Ipv6 scope id.</param>
-        /// <returns><see cref="SocketError.Success" /> if successful; otherwise an error code.</returns>
+        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -429,19 +433,17 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Does not accept Ipv4 ips. <br />
-        ///                 To create an Ipv4-mapped Ipv6 socket address,
-        ///                 call <see cref="NativeSocketAddress.FromIpIpv4" /> followed by
-        ///                 <see cref="NativeSocketAddressExtensions.MapToIpv6" />.
+        ///                 Accepts Ipv6 text with an embedded Ipv4 ip, but not a standalone Ipv4 ip.
         ///             </para>
         ///         </item>
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError SetFromIpIpv6(ref NativeSocketAddress destination, ReadOnlySpan<char> ip, ushort port, uint scopeId)
         {
-            if (ip.Length >= 2 && ip[0] == '[' && ip[^1] == ']')
-                ip = ip.Slice(1, ip.Length - 2);
+            if (ip.Length >= 2 && I32.FromCharUnchecked(ip[0]) == I32.FromCharUnchecked('[') && I32.FromCharUnchecked(ip[^1]) == I32.FromCharUnchecked(']'))
+                ip = ip.Slice(1, ip.Length.WrappingSub(2));
 
             Unsafe.SkipInit(out sockaddr_in6 __socketAddress_native);
             if (!IpAddressParser.TryParseIpv6(ip, MemoryMarshalHelpers.AsBytes(ref __socketAddress_native).Slice(8, 16)))
@@ -463,8 +465,8 @@ namespace NativeSockets
         {
             __socketAddress_native.sin4_family = SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V4;
             __socketAddress_native.sin4_port = WinSock2.HOST_TO_NET_16(port);
-            SpanHelpers.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref Unsafe.As<sockaddr_in4, byte>(ref __socketAddress_native), 8);
-            SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), 8), 0, 20);
+            UnsafeUtilities.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref Unsafe.As<sockaddr_in4, byte>(ref __socketAddress_native), Usize.FromI32Unchecked(8));
+            UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), Isize.FromI32Unchecked(8)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(20));
         }
 
         /// <summary>
@@ -480,9 +482,9 @@ namespace NativeSockets
         {
             __socketAddress_native.sin6_family = SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V6;
             __socketAddress_native.sin6_port = WinSock2.HOST_TO_NET_16(port);
-            __socketAddress_native.sin6_flowinfo = 0;
+            __socketAddress_native.sin6_flowinfo = 0U;
             __socketAddress_native.sin6_scope_id = scopeId;
-            SpanHelpers.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref Unsafe.As<sockaddr_in6, byte>(ref __socketAddress_native), 28);
+            UnsafeUtilities.Copy(ref Unsafe.As<NativeSocketAddress, byte>(ref destination), ref Unsafe.As<sockaddr_in6, byte>(ref __socketAddress_native), Usize.FromI32Unchecked(28));
         }
     }
 }

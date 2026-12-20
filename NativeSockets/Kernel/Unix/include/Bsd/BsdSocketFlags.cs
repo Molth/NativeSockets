@@ -7,7 +7,7 @@ using static NativeSockets.StdSocketFlags;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Provides conversion between managed <see cref="SocketFlags" /> and native bsd socket flag values.
+    ///     Provides conversion between managed <see cref="SocketFlags" /> and native BSD socket flag values.
     /// </summary>
     internal static class BsdSocketFlags
     {
@@ -28,7 +28,7 @@ namespace NativeSockets
 
         /// <summary>
         ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native bsd integer representation for send operations.
+        ///     its native BSD integer representation for send operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -36,8 +36,8 @@ namespace NativeSockets
         public static int ToNativeSendSocketFlags(SocketFlags stdFlags) => ((int)stdFlags & SF_MSG_DONTROUTE) == 0 ? 0 : MSG_DONTROUTE;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native bsd integer representation for receive operations.
+        ///     Converts a managed <see cref="SocketFlags" /> value to its
+        ///     native BSD integer representation for receive operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -45,8 +45,8 @@ namespace NativeSockets
         public static int ToNativeReceiveSocketFlags(SocketFlags stdFlags) => ((int)stdFlags & SF_MSG_PEEK) == 0 ? 0 : MSG_PEEK;
 
         /// <summary>
-        ///     Converts a native bsd socket flag integer value to
-        ///     a managed <see cref="SocketFlags" /> for receive operations.
+        ///     Converts a native BSD socket flag integer value to a
+        ///     managed <see cref="SocketFlags" /> value for receive operations.
         /// </summary>
         /// <param name="nativeFlags">The native integer value.</param>
         /// <returns>The managed <see cref="SocketFlags" /> value.</returns>

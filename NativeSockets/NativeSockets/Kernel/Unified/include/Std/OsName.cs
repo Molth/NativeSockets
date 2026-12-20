@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+
 #if NET5_0_OR_GREATER
 using System;
 #endif
@@ -40,14 +41,9 @@ namespace NativeSockets
         /// <returns>true if the current platform is iOS; otherwise, false.</returns>
         public static bool IsIos() =>
 #if NET5_0_OR_GREATER
-            OperatingSystem.IsIOS() ||
-            OperatingSystem.IsTvOS() ||
-            OperatingSystem.IsWatchOS() ||
+            OperatingSystem.IsIOS() || OperatingSystem.IsTvOS() || OperatingSystem.IsWatchOS() ||
 #else
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("IOS")) ||
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("MACCATALYST")) ||
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("TVOS")) ||
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("WATCHOS")) ||
+            RuntimeInformation.IsOSPlatform(OSPlatform.Create("IOS")) || RuntimeInformation.IsOSPlatform(OSPlatform.Create("MACCATALYST")) || RuntimeInformation.IsOSPlatform(OSPlatform.Create("TVOS")) || RuntimeInformation.IsOSPlatform(OSPlatform.Create("WATCHOS")) ||
 #endif
             RuntimeInformation.IsOSPlatform(OSPlatform.Create("VISIONOS"));
 
@@ -80,14 +76,11 @@ namespace NativeSockets
         /// <returns>true if the current platform is Linux; otherwise, false.</returns>
         public static bool IsLinux() =>
 #if NET5_0_OR_GREATER
-            OperatingSystem.IsLinux() ||
-            OperatingSystem.IsAndroid() ||
+            OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ||
 #else
-            RuntimeInformation.IsOSPlatform(OSPlatform.Linux) ||
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("ANDROID")) ||
+            RuntimeInformation.IsOSPlatform(OSPlatform.Linux) || RuntimeInformation.IsOSPlatform(OSPlatform.Create("ANDROID")) ||
 #endif
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("MAGICOS")) ||
-            RuntimeInformation.IsOSPlatform(OSPlatform.Create("HARMONYOS"));
+            RuntimeInformation.IsOSPlatform(OSPlatform.Create("MAGICOS")) || RuntimeInformation.IsOSPlatform(OSPlatform.Create("HARMONYOS"));
 
         /// <summary>
         ///     Gets a value indicating whether the current platform is Windows.

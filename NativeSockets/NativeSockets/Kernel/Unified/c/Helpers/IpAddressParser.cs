@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Runtime.CompilerServices;
+
 #if NET7_0_OR_GREATER
 using System.Numerics;
 #endif
@@ -18,29 +19,25 @@ namespace NativeSockets
         ///     Parses an Ipv4 ip string into 4 bytes in network byte order.
         /// </summary>
         /// <param name="ipv4AddrText">
-        ///     The ip text to parse.
-        ///     Must contain only the ip, with no trailing whitespace or port.
+        ///     The ip text to parse. Must contain only the ip, with no trailing whitespace or port.
         /// </param>
         /// <param name="destination">
-        ///     When this method returns, receives the 4 ip bytes in network byte order.
-        ///     Must be at least 4 bytes long.
+        ///     On success, receives the 4 ip bytes in network byte order. Must be at least 4 bytes long.
         /// </param>
         /// <typeparam name="TChar">
-        ///     The character type,
-        ///     either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
         /// </typeparam>
         /// <returns>
-        ///     <see langword="true" /> if parsing succeeded;
-        ///     otherwise <see langword="false" />.
+        ///     <see langword="true" /> if parsing succeeded; otherwise <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     Accepts the canonical dotted-quad form (e.g. <c>192.168.1.1</c>) as well as the
-        ///     non-canonical forms historically accepted by inet_aton:
+        ///     Accepts the canonical dotted-quad form (e.g. <c>192.168.1.1</c>) as
+        ///     well as the non-canonical forms historically accepted by inet_aton:
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 One to three dot-separated fields,
-        ///                 with shorter forms padded with zero bytes (e.g. <c>127.1</c> → 127.0.0.1, <c>1.2.3</c> → 1.2.0.3).
+        ///                 When there are fewer than four dot-separated fields, the last field
+        ///                 supplies the remaining bytes (e.g. <c>127.1</c> → 127.0.0.1, <c>1.2.3</c> → 1.2.0.3).
         ///             </description>
         ///         </item>
         ///         <item>
@@ -51,6 +48,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         public static bool TryParseIpv4<TChar>(ReadOnlySpan<TChar> ipv4AddrText, Span<byte> destination) where TChar : unmanaged
 #if NET7_0_OR_GREATER
             , IBinaryInteger<TChar>
@@ -62,11 +60,11 @@ namespace NativeSockets
             if (destination.Length < 4)
                 return false;
 
-            long ipv4Addr = ParseIpv4NonCanonical(ipv4AddrText, out int end);
-            if (ipv4Addr == -1 || end != ipv4AddrText.Length)
+            var ipv4Addr = ParseIpv4NonCanonical(ipv4AddrText, out var end);
+            if (ipv4Addr == I64.FromI32Unchecked(-1) || end != ipv4AddrText.Length)
                 return false;
 
-            BinaryPrimitivesHelpers.WriteUInt32BigEndian(destination, (uint)ipv4Addr);
+            BinaryPrimitivesHelpers.WriteUInt32BigEndian(destination, U32.FromI64Unchecked(ipv4Addr));
             return true;
         }
 
@@ -74,20 +72,17 @@ namespace NativeSockets
         ///     Parses an Ipv6 ip string into 16 bytes in network byte order.
         /// </summary>
         /// <param name="ipv6AddrText">
-        ///     The ip text to parse.
-        ///     Must contain only the ip, with no surrounding brackets, no scope id, and no port.
+        ///     The ip text to parse. Must contain only the ip, with no surrounding brackets, no scope id, and no port.
         /// </param>
         /// <param name="destination">
-        ///     When this method returns, receives the 16 ip bytes in network byte order.
-        ///     Must be at least 16 bytes long.
+        ///     On success, receives the 16 ip bytes in
+        ///     network byte order. Must be at least 16 bytes long.
         /// </param>
         /// <typeparam name="TChar">
-        ///     The character type,
-        ///     either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
         /// </typeparam>
         /// <returns>
-        ///     <see langword="true" /> if parsing succeeded;
-        ///     otherwise <see langword="false" />.
+        ///     <see langword="true" /> if parsing succeeded; otherwise <see langword="false" />.
         /// </returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -98,8 +93,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Accepts the standard colon-separated hexadecimal form with <c>::</c> compression
-        ///                 of the longest zero run.
+        ///                 Accepts the standard colon-separated hexadecimal form
+        ///                 with optional <c>::</c> compression.
         ///             </description>
         ///         </item>
         ///         <item>
@@ -114,11 +109,12 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 Does not accept Ipv4 ips.
+        ///                 Does not accept a standalone Ipv4 ip.
         ///             </para>
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         public static bool TryParseIpv6<TChar>(ReadOnlySpan<TChar> ipv6AddrText, Span<byte> destination) where TChar : unmanaged
 #if NET7_0_OR_GREATER
             , IBinaryInteger<TChar>
@@ -134,8 +130,8 @@ namespace NativeSockets
             numbers.Clear();
             ParseIpv6(ipv6AddrText, numbers);
 
-            for (int i = 0; i < 8; ++i)
-                BinaryPrimitivesHelpers.WriteUInt16BigEndian(destination.Slice(i * 2), numbers[i]);
+            for (var i = 0; i < 8; i = i.WrappingAdd(1))
+                BinaryPrimitivesHelpers.WriteUInt16BigEndian(destination.Slice(i.WrappingMul(2)), numbers[i]);
 
             return true;
         }
@@ -145,20 +141,20 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv4Addr">The 4 ip bytes in network byte order.</param>
         /// <param name="destination">
-        ///     The character span to receive the formatted dotted-quad string;
-        ///     resized to the actual length on success.
+        ///     The character span to receive the formatted dotted-quad string; resized to the actual length on success.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> on success;
-        ///     <see langword="false" /> if the ip is shorter than 4 bytes or the destination is too small.
+        ///     <see langword="true" /> on success; <see langword="false" /> if
+        ///     the ip is shorter than 4 bytes or the destination is too small.
         /// </returns>
+        [SkipLocalsInit]
         public static bool TryFormatIpv4(ReadOnlySpan<byte> ipv4Addr, ref Span<char> destination)
         {
             if (ipv4Addr.Length < 4)
                 return false;
 
             Span<char> chars = stackalloc char[16];
-            int length = FormatIpv4(ipv4Addr, chars);
+            var length = FormatIpv4(ipv4Addr, chars);
             chars = chars.Slice(0, length);
             if (chars.TryCopyTo(destination))
             {
@@ -174,26 +170,24 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv6Addr">The 16 ip bytes in network byte order.</param>
         /// <param name="destination">
-        ///     The character span to receive the formatted dotted-quad string;
-        ///     resized to the actual length on success.
+        ///     The character span to receive the formatted Ipv6 string; resized to the actual length on success.
         /// </param>
         /// <returns>
-        ///     <see langword="true" /> on success;
-        ///     <see langword="false" /> if the ip is shorter than 16 bytes
-        ///     or the destination is too small.
+        ///     <see langword="true" /> on success; <see langword="false" /> if
+        ///     the ip is shorter than 16 bytes or the destination is too small.
         /// </returns>
         /// <remarks>
-        ///     The longest run of zero 16-bit groups is compressed as <c>::</c>. Ipv4-mapped,
-        ///     Ipv4-compatible, and ISATAP addresses are emitted with an embedded dotted-quad
-        ///     suffix. No scope id is appended.
+        ///     The longest run of at least two zero groups is compressed as <c>::</c>. Some
+        ///     Ipv6 ips with an embedded Ipv4 ip use a dotted-quad suffix. No scope id is appended.
         /// </remarks>
+        [SkipLocalsInit]
         public static bool TryFormatIpv6(ReadOnlySpan<byte> ipv6Addr, ref Span<char> destination)
         {
             if (ipv6Addr.Length < 16)
                 return false;
 
             Span<char> chars = stackalloc char[64];
-            int length = FormatIpv6(ipv6Addr, chars);
+            var length = FormatIpv6(ipv6Addr, chars);
             chars = chars.Slice(0, length);
             if (chars.TryCopyTo(destination))
             {
@@ -209,20 +203,23 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv4Addr">The 4-byte ip in network byte order.</param>
         /// <param name="destination">
-        ///     The buffer to write into. Must be at least 15 characters long (the worst case is
-        ///     <c>"255.255.255.255"</c>). Each octet is written without leading zeroes.
+        ///     The buffer to write into. Must be at least 15 characters long (the worst case
+        ///     is <c>"255.255.255.255"</c>). Each octet is written without leading zeroes.
         /// </param>
         /// <returns>The number of characters written to <paramref name="destination" />.</returns>
         private static int FormatIpv4(ReadOnlySpan<byte> ipv4Addr, Span<char> destination)
         {
-            int length = 0;
+            var length = 0;
 
             length = FormatByte(ipv4Addr[0], destination, length);
-            destination[length++] = '.';
+            destination[length] = '.';
+            length = length.WrappingAdd(1);
             length = FormatByte(ipv4Addr[1], destination, length);
-            destination[length++] = '.';
+            destination[length] = '.';
+            length = length.WrappingAdd(1);
             length = FormatByte(ipv4Addr[2], destination, length);
-            destination[length++] = '.';
+            destination[length] = '.';
+            length = length.WrappingAdd(1);
             length = FormatByte(ipv4Addr[3], destination, length);
 
             return length;
@@ -233,28 +230,31 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv6Addr">The 16-byte ip in network byte order.</param>
         /// <param name="destination">
-        ///     The buffer to write into. Must be large enough to hold the longest possible output
-        ///     (up to ~64 characters, including a dotted-quad suffix for embedded Ipv4 forms).
-        ///     Each 16-bit group is written as lowercase hexadecimal without leading zeroes, and the
-        ///     longest run of zero groups is compressed with <c>"::"</c>. Ipv4-mapped, Ipv4-compatible,
-        ///     and ISATAP addresses emit the trailing four bytes as a dotted-quad suffix. No scope id
-        ///     is appended.
+        ///     The buffer to write into. Must be large enough to hold the longest possible output (up
+        ///     to ~64 characters, including a dotted-quad suffix for embedded Ipv4 forms). Each 16-bit
+        ///     group is written as lowercase hexadecimal without leading zeroes, and the longest run of
+        ///     at least two zero groups is compressed as <c>::</c>. Some Ipv6 ips with an embedded Ipv4 ip
+        ///     use a dotted-quad suffix. No scope id is appended.
         /// </param>
         /// <returns>The number of characters written to <paramref name="destination" />.</returns>
+        [SkipLocalsInit]
         private static int FormatIpv6(ReadOnlySpan<byte> ipv6Addr, Span<char> destination)
         {
             Span<ushort> numbers = stackalloc ushort[8];
-            for (int i = 0; i < 8; ++i)
-                numbers[i] = BinaryPrimitivesHelpers.ReadUInt16BigEndian(ipv6Addr.Slice(i * 2));
+            for (var i = 0; i < 8; i = i.WrappingAdd(1))
+                numbers[i] = BinaryPrimitivesHelpers.ReadUInt16BigEndian(ipv6Addr.Slice(i.WrappingMul(2)));
 
-            int length = 0;
+            var length = 0;
             if (ShouldHaveIpv4Embedded(numbers))
             {
                 AppendSections(numbers.Slice(0, 6), destination, ref length);
-                if (destination[length - 1] != ':')
-                    destination[length++] = ':';
+                if (I32.FromCharUnchecked(destination[length.WrappingSub(1)]) != I32.FromCharUnchecked(':'))
+                {
+                    destination[length] = ':';
+                    length = length.WrappingAdd(1);
+                }
 
-                length += FormatIpv4(ipv6Addr.Slice(12, 4), destination.Slice(length));
+                length = length.WrappingAdd(FormatIpv4(ipv6Addr.Slice(12, 4), destination.Slice(length)));
             }
             else
             {
@@ -269,37 +269,39 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv4AddrText">The input span.</param>
         /// <param name="end">
-        ///     Receives the index just past the last consumed ip character.
-        ///     A terminator such as '/', '\\', ':', '?', or '#' is treated as ending the ip without being consumed.
+        ///     Receives the index just past the last consumed ip character. A terminator such
+        ///     as '/', '\\', ':', '?', or '#' is treated as ending the ip without being consumed.
         /// </param>
-        /// <returns>The parsed ip as a 32-bit integer in host byte order, or -1 on failure.</returns>
+        /// <typeparam name="TChar">The character type.</typeparam>
+        /// <returns>The parsed ip as an unsigned 32-bit value in host byte order, or <c>-1</c> on failure.</returns>
+        [SkipLocalsInit]
         private static long ParseIpv4NonCanonical<TChar>(ReadOnlySpan<TChar> ipv4AddrText, out int end) where TChar : unmanaged
         {
             end = 0;
-            int ch = 0;
+            var ch = 0;
             Span<long> parts = stackalloc long[3];
-            long currentValue = 0;
-            bool atLeastOneChar = false;
-            int dotCount = 0;
-            int current = 0;
+            var currentValue = 0L;
+            var atLeastOneChar = false;
+            var dotCount = 0;
+            var current = 0;
 
-            for (; current < ipv4AddrText.Length; ++current)
+            for (; current < ipv4AddrText.Length; current = current.WrappingAdd(1))
             {
                 ch = CharValue(ipv4AddrText[current]);
-                currentValue = 0;
-                int numberBase = 10;
+                currentValue = 0L;
+                var numberBase = 10;
 
-                if (ch == '0')
+                if (ch == I32.FromCharUnchecked('0'))
                 {
-                    ++current;
+                    current = current.WrappingAdd(1);
                     atLeastOneChar = true;
                     if (current < ipv4AddrText.Length)
                     {
                         ch = CharValue(ipv4AddrText[current]);
-                        if (ch is 'x' or 'X')
+                        if (ch == I32.FromCharUnchecked('x') || ch == I32.FromCharUnchecked('X'))
                         {
                             numberBase = 16;
-                            ++current;
+                            current = current.WrappingAdd(1);
                             atLeastOneChar = false;
                         }
                         else
@@ -309,27 +311,27 @@ namespace NativeSockets
                     }
                 }
 
-                for (; current < ipv4AddrText.Length; ++current)
+                for (; current < ipv4AddrText.Length; current = current.WrappingAdd(1))
                 {
                     ch = CharValue(ipv4AddrText[current]);
-                    int digitValue = HexConverter.FromChar(ch);
+                    var digitValue = HexConverter.FromChar(ch);
                     if (digitValue >= numberBase)
                         break;
 
-                    currentValue = currentValue * numberBase + digitValue;
-                    if (currentValue > uint.MaxValue)
-                        return -1;
+                    currentValue = currentValue.WrappingMul(I64.FromI32Unchecked(numberBase)).WrappingAdd(I64.FromI32Unchecked(digitValue));
+                    if (currentValue > 0xFFFFFFFFL)
+                        return -1L;
 
                     atLeastOneChar = true;
                 }
 
-                if (current < ipv4AddrText.Length && ch == '.')
+                if (current < ipv4AddrText.Length && ch == I32.FromCharUnchecked('.'))
                 {
-                    if (dotCount >= 3 || !atLeastOneChar || currentValue > 0xFF)
-                        return -1;
+                    if (dotCount >= 3 || !atLeastOneChar || currentValue > 0xFFL)
+                        return -1L;
 
                     parts[dotCount] = currentValue;
-                    ++dotCount;
+                    dotCount = dotCount.WrappingAdd(1);
                     atLeastOneChar = false;
                     continue;
                 }
@@ -338,49 +340,47 @@ namespace NativeSockets
             }
 
             if (!atLeastOneChar)
-                return -1;
+                return -1L;
 
             if (current >= ipv4AddrText.Length)
                 end = ipv4AddrText.Length;
-            else if (ch == '/' || ch == '\\' || ch is ':' or '?' or '#')
+            else if (ch == I32.FromCharUnchecked('/') || ch == I32.FromCharUnchecked('\\') || ch == I32.FromCharUnchecked(':') || ch == I32.FromCharUnchecked('?') || ch == I32.FromCharUnchecked('#'))
                 end = current;
             else
-                return -1;
+                return -1L;
 
             return dotCount switch
             {
                 0 => currentValue,
-                1 => currentValue > 0xffffff ? -1 : (parts[0] << 24) | currentValue,
-                2 => currentValue > 0xffff ? -1 : (parts[0] << 24) | (parts[1] << 16) | currentValue,
-                3 => currentValue > 0xff ? -1 : (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | currentValue,
-                _ => -1
+                1 => currentValue > 0xffffffL ? -1L : (parts[0] << 24) | currentValue,
+                2 => currentValue > 0xffffL ? -1L : (parts[0] << 24) | (parts[1] << 16) | currentValue,
+                3 => currentValue > 0xffL ? -1L : (parts[0] << 24) | (parts[1] << 16) | (parts[2] << 8) | currentValue,
+                _ => -1L
             };
         }
 
         /// <summary>
         ///     Finds the longest run of consecutive zero 16-bit groups for <c>::</c> compression.
         /// </summary>
-        /// <param name="numbers">The 8 parsed Ipv6 groups in host byte order.</param>
+        /// <param name="numbers">The Ipv6 groups to search, in host byte order.</param>
         /// <param name="start">
-        ///     Receives the inclusive start of the longest zero run;
-        ///     or -1 if no run of length &gt; 1 exists.
+        ///     Receives the inclusive start of the longest zero run; or -1 if no run of length &gt; 1 exists.
         /// </param>
         /// <param name="end">
-        ///     Receives the exclusive end of the longest zero run;
-        ///     or 0 if no run of length &gt; 1 exists.
+        ///     Receives the exclusive end of the longest zero run; or 0 if no run of length &gt; 1 exists.
         /// </param>
         private static void FindCompressionRange(ReadOnlySpan<ushort> numbers, out int start, out int end)
         {
             int longestLength = 0, longestStart = -1, currentLength = 0;
-            for (int i = 0; i < numbers.Length; ++i)
+            for (var i = 0; i < numbers.Length; i = i.WrappingAdd(1))
             {
-                if (numbers[i] == 0)
+                if (I32.FromU16Unchecked(numbers[i]) == 0)
                 {
-                    ++currentLength;
+                    currentLength = currentLength.WrappingAdd(1);
                     if (currentLength > longestLength)
                     {
                         longestLength = currentLength;
-                        longestStart = i - currentLength + 1;
+                        longestStart = i.WrappingSub(currentLength).WrappingAdd(1);
                     }
                 }
                 else
@@ -392,7 +392,7 @@ namespace NativeSockets
             if (longestLength > 1)
             {
                 start = longestStart;
-                end = longestStart + longestLength;
+                end = longestStart.WrappingAdd(longestLength);
             }
             else
             {
@@ -406,57 +406,63 @@ namespace NativeSockets
         /// </summary>
         /// <param name="numbers">The 8 parsed Ipv6 groups in host byte order.</param>
         /// <returns>
-        ///     <see langword="true" /> for Ipv4-mapped (<c>::ffff:a.b.c.d</c>),
-        ///     Ipv4-compatible (<c>::a.b.c.d</c>),
-        ///     or ISATAP (<c>::5EFE:a.b.c.d</c>) addresses.
-        ///     otherwise <see langword="false" />.
+        ///     <see langword="true" /> if the last four bytes are to be formatted as a dotted-quad suffix;
+        ///     otherwise, <see langword="false" />.
         /// </returns>
         private static bool ShouldHaveIpv4Embedded(ReadOnlySpan<ushort> numbers)
         {
-            if (numbers[0] == 0 && numbers[1] == 0 && numbers[2] == 0 && numbers[3] == 0 && numbers[6] != 0)
+            if (I32.FromU16Unchecked(numbers[0]) == 0 && I32.FromU16Unchecked(numbers[1]) == 0 && I32.FromU16Unchecked(numbers[2]) == 0 && I32.FromU16Unchecked(numbers[3]) == 0 && I32.FromU16Unchecked(numbers[6]) != 0)
             {
-                if (numbers[4] == 0 && (numbers[5] == 0 || numbers[5] == 0xFFFF))
+                if (I32.FromU16Unchecked(numbers[4]) == 0 && (I32.FromU16Unchecked(numbers[5]) == 0 || I32.FromU16Unchecked(numbers[5]) == 0xFFFF))
                     return true;
 
-                if (numbers[4] == 0xFFFF && numbers[5] == 0)
+                if (I32.FromU16Unchecked(numbers[4]) == 0xFFFF && I32.FromU16Unchecked(numbers[5]) == 0)
                     return true;
             }
 
-            return numbers[4] == 0 && numbers[5] == 0x5EFE;
+            return I32.FromU16Unchecked(numbers[4]) == 0 && I32.FromU16Unchecked(numbers[5]) == 0x5EFE;
         }
 
         /// <summary>
-        ///     Appends colon-separated hexadecimal groups to the destination,
-        ///     compressing the longest zero run as <c>::</c>.
+        ///     Appends colon-separated hexadecimal groups to the
+        ///     destination, compressing the longest run of at least two zero groups as <c>::</c>.
         /// </summary>
         /// <param name="numbers">The groups to emit (in host byte order).</param>
         /// <param name="destination">The output span.</param>
         /// <param name="length">The current write offset; advanced by the number of characters written.</param>
         private static void AppendSections(ReadOnlySpan<ushort> numbers, Span<char> destination, ref int length)
         {
-            FindCompressionRange(numbers, out int zeroStart, out int zeroEnd);
-            bool needsColon = false;
+            FindCompressionRange(numbers, out var zeroStart, out var zeroEnd);
+            var needsColon = false;
 
             if (zeroStart >= 0)
             {
-                for (int i = 0; i < zeroStart; ++i)
+                for (var i = 0; i < zeroStart; i = i.WrappingAdd(1))
                 {
                     if (needsColon)
-                        destination[length++] = ':';
+                    {
+                        destination[length] = ':';
+                        length = length.WrappingAdd(1);
+                    }
 
                     needsColon = true;
                     AppendHex(numbers[i], destination, ref length);
                 }
 
-                destination[length++] = ':';
-                destination[length++] = ':';
+                destination[length] = ':';
+                length = length.WrappingAdd(1);
+                destination[length] = ':';
+                length = length.WrappingAdd(1);
                 needsColon = false;
             }
 
-            for (int i = zeroEnd; i < numbers.Length; ++i)
+            for (var i = zeroEnd; i < numbers.Length; i = i.WrappingAdd(1))
             {
                 if (needsColon)
-                    destination[length++] = ':';
+                {
+                    destination[length] = ':';
+                    length = length.WrappingAdd(1);
+                }
 
                 needsColon = true;
                 AppendHex(numbers[i], destination, ref length);
@@ -471,20 +477,27 @@ namespace NativeSockets
         /// <param name="length">The current write offset; advanced by the number of hex digits written (1-4).</param>
         private static void AppendHex(ushort value, Span<char> destination, ref int length)
         {
-            if ((value & 0xFFF0) != 0)
+            var value32 = I32.FromU16Unchecked(value);
+            if ((value32 & 0xFFF0) != 0)
             {
-                if ((value & 0xFF00) != 0)
+                if ((value32 & 0xFF00) != 0)
                 {
-                    if ((value & 0xF000) != 0)
-                        destination[length++] = HexConverter.ToCharLower((value >> 12) & 0xF);
+                    if ((value32 & 0xF000) != 0)
+                    {
+                        destination[length] = HexConverter.ToCharLower((value32 >> 12) & 0xF);
+                        length = length.WrappingAdd(1);
+                    }
 
-                    destination[length++] = HexConverter.ToCharLower((value >> 8) & 0xF);
+                    destination[length] = HexConverter.ToCharLower((value32 >> 8) & 0xF);
+                    length = length.WrappingAdd(1);
                 }
 
-                destination[length++] = HexConverter.ToCharLower((value >> 4) & 0xF);
+                destination[length] = HexConverter.ToCharLower((value32 >> 4) & 0xF);
+                length = length.WrappingAdd(1);
             }
 
-            destination[length++] = HexConverter.ToCharLower(value & 0xF);
+            destination[length] = HexConverter.ToCharLower(value32 & 0xF);
+            length = length.WrappingAdd(1);
         }
 
         /// <summary>
@@ -492,39 +505,38 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv6AddrText">The input span.</param>
         /// <typeparam name="TChar">
-        ///     The character type,
-        ///     either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
         /// </typeparam>
         /// <returns>
-        ///     <see langword="true" /> if the string has a syntactically valid Ipv6 shape;
-        ///     otherwise <see langword="false" />.
+        ///     <see langword="true" /> if the string has a syntactically
+        ///     valid Ipv6 shape; otherwise <see langword="false" />.
         /// </returns>
         /// <remarks>
-        ///     Validates group count, single <c>::</c> compression, embedded Ipv4 forms, and rejects
-        ///     brackets, scope ids, and CIDR prefixes.
+        ///     Validates group count, single <c>::</c> compression, embedded
+        ///     Ipv4 forms, and rejects brackets, scope ids, and CIDR prefixes.
         /// </remarks>
         private static bool IsValidIpv6<TChar>(ReadOnlySpan<TChar> ipv6AddrText) where TChar : unmanaged
         {
-            int sequenceCount = 0;
-            int sequenceLength = 0;
-            bool haveCompressor = false;
-            bool haveIpv4Address = false;
-            bool expectingNumber = true;
-            int lastSequence = 1;
-            int end = ipv6AddrText.Length;
+            var sequenceCount = 0;
+            var sequenceLength = 0;
+            var haveCompressor = false;
+            var haveIpv4Address = false;
+            var expectingNumber = true;
+            var lastSequence = 1;
+            var end = ipv6AddrText.Length;
 
             if (end == 0)
                 return false;
 
-            if (CharValue(ipv6AddrText[0]) == ':' && (end < 2 || CharValue(ipv6AddrText[1]) != ':'))
+            if (CharValue(ipv6AddrText[0]) == I32.FromCharUnchecked(':') && (end < 2 || CharValue(ipv6AddrText[1]) != I32.FromCharUnchecked(':')))
                 return false;
 
-            for (int i = 0; i < end; ++i)
+            for (var i = 0; i < end; i = i.WrappingAdd(1))
             {
-                int currentCh = CharValue(ipv6AddrText[i]);
+                var currentCh = CharValue(ipv6AddrText[i]);
                 if (HexConverter.IsHexChar(currentCh))
                 {
-                    ++sequenceLength;
+                    sequenceLength = sequenceLength.WrappingAdd(1);
                     expectingNumber = false;
                     continue;
                 }
@@ -534,47 +546,45 @@ namespace NativeSockets
 
                 if (sequenceLength != 0)
                 {
-                    ++sequenceCount;
-                    lastSequence = i - sequenceLength;
+                    sequenceCount = sequenceCount.WrappingAdd(1);
+                    lastSequence = i.WrappingSub(sequenceLength);
                     sequenceLength = 0;
                 }
 
-                switch (currentCh)
+                if (currentCh == I32.FromCharUnchecked(':'))
                 {
-                    case ':':
-                        if (i > 0 && CharValue(ipv6AddrText[i - 1]) == ':')
-                        {
-                            if (haveCompressor)
-                                return false;
-
-                            haveCompressor = true;
-                            expectingNumber = false;
-                        }
-                        else
-                        {
-                            expectingNumber = true;
-                        }
-
-                        break;
-
-                    case '.':
-                        if (haveIpv4Address)
+                    if (i > 0 && CharValue(ipv6AddrText[i.WrappingSub(1)]) == I32.FromCharUnchecked(':'))
+                    {
+                        if (haveCompressor)
                             return false;
 
-                        if (!IsValidIpv4Embedded(ipv6AddrText.Slice(lastSequence, end - lastSequence)))
-                            return false;
-
-                        i = lastSequence;
-                        while (i < end && CharValue(ipv6AddrText[i]) != '/')
-                            ++i;
-
-                        --i;
-                        ++sequenceCount;
-                        haveIpv4Address = true;
-                        break;
-
-                    default:
+                        haveCompressor = true;
+                        expectingNumber = false;
+                    }
+                    else
+                    {
+                        expectingNumber = true;
+                    }
+                }
+                else if (currentCh == I32.FromCharUnchecked('.'))
+                {
+                    if (haveIpv4Address)
                         return false;
+
+                    if (!IsValidIpv4Embedded(ipv6AddrText.Slice(lastSequence, end.WrappingSub(lastSequence))))
+                        return false;
+
+                    i = lastSequence;
+                    while (i < end && CharValue(ipv6AddrText[i]) != I32.FromCharUnchecked('/'))
+                        i = i.WrappingAdd(1);
+
+                    i = i.WrappingSub(1);
+                    sequenceCount = sequenceCount.WrappingAdd(1);
+                    haveIpv4Address = true;
+                }
+                else
+                {
+                    return false;
                 }
             }
 
@@ -583,7 +593,7 @@ namespace NativeSockets
                 if (sequenceLength > 4)
                     return false;
 
-                ++sequenceCount;
+                sequenceCount = sequenceCount.WrappingAdd(1);
             }
 
             return !expectingNumber && (haveCompressor ? sequenceCount < 8 : sequenceCount == 8);
@@ -595,41 +605,41 @@ namespace NativeSockets
         /// <param name="ipv6AddrText">The span starting at the first digit of the Ipv4 suffix.</param>
         /// <typeparam name="TChar">The character type.</typeparam>
         /// <returns>
-        ///     <see langword="true" /> if the suffix is a valid dotted-quad with three dots and no octal leading zeros.
-        ///     otherwise <see langword="false" />.
+        ///     <see langword="true" /> if the suffix is a valid dotted-quad with three
+        ///     dots and no octal leading zeros; otherwise <see langword="false" />.
         /// </returns>
         private static bool IsValidIpv4Embedded<TChar>(ReadOnlySpan<TChar> ipv6AddrText) where TChar : unmanaged
         {
-            int dots = 0;
-            long number = 0;
-            bool haveNumber = false;
+            var dots = 0;
+            var number = 0L;
+            var haveNumber = false;
 
-            for (int start = 0; start < ipv6AddrText.Length; ++start)
+            for (var start = 0; start < ipv6AddrText.Length; start = start.WrappingAdd(1))
             {
-                int ch = CharValue(ipv6AddrText[start]);
-                if (ch == '/')
+                var ch = CharValue(ipv6AddrText[start]);
+                if (ch == I32.FromCharUnchecked('/'))
                     break;
 
-                uint digit = (uint)(ch - '0');
-                if (digit < 10)
+                var digit = U32.FromI32Unchecked(ch.WrappingSub(I32.FromCharUnchecked('0')));
+                if (digit < 10U)
                 {
-                    if (!haveNumber && digit == 0 && (uint)(start + 1) < (uint)ipv6AddrText.Length && IsAsciiDigit(CharValue(ipv6AddrText[start + 1])))
+                    if (!haveNumber && digit == 0U && U32.FromI32Unchecked(start.WrappingAdd(1)) < U32.FromI32Unchecked(ipv6AddrText.Length) && IsAsciiDigit(CharValue(ipv6AddrText[start.WrappingAdd(1)])))
                         return false;
 
                     haveNumber = true;
-                    number = number * 10 + digit;
+                    number = number.WrappingMul(10L).WrappingAdd(I64.FromU32Unchecked(digit));
 
-                    if (number > byte.MaxValue)
+                    if (number > I64.FromU8Unchecked(byte.MaxValue))
                         return false;
                 }
-                else if (ch == '.')
+                else if (ch == I32.FromCharUnchecked('.'))
                 {
                     if (!haveNumber)
                         return false;
 
-                    ++dots;
+                    dots = dots.WrappingAdd(1);
                     haveNumber = false;
-                    number = 0;
+                    number = 0L;
                 }
                 else
                 {
@@ -645,85 +655,95 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv6AddrText">The input span (already accepted by <see cref="IsValidIpv6{TChar}" />).</param>
         /// <param name="numbers">
-        ///     Receives the 8 groups in host byte order.
-        ///     The longest zero run is filled with zeros according to the <c>::</c> compressor position.
+        ///     Receives the 8 groups in host byte order. The longest zero run is
+        ///     filled with zeros according to the <c>::</c> compressor position.
         /// </param>
         /// <typeparam name="TChar">The character type.</typeparam>
         private static void ParseIpv6<TChar>(ReadOnlySpan<TChar> ipv6AddrText, Span<ushort> numbers) where TChar : unmanaged
         {
-            int number = 0;
-            int index = 0;
-            int compressorIndex = -1;
-            bool numberIsValid = true;
+            var number = 0;
+            var index = 0;
+            var compressorIndex = -1;
+            var numberIsValid = true;
 
-            for (int i = 0; i < ipv6AddrText.Length;)
+            for (var i = 0; i < ipv6AddrText.Length;)
             {
-                int ch = CharValue(ipv6AddrText[i]);
-                switch (ch)
+                var ch = CharValue(ipv6AddrText[i]);
+                if (ch == I32.FromCharUnchecked(':'))
                 {
-                    case ':':
-                        numbers[index++] = (ushort)number;
-                        number = 0;
-                        ++i;
-                        if (CharValue(ipv6AddrText[i]) == ':')
-                        {
-                            compressorIndex = index;
-                            ++i;
-                        }
-                        else if (compressorIndex < 0 && index < 6)
-                        {
-                            break;
-                        }
+                    numbers[index] = U16.FromI32Unchecked(number);
+                    index = index.WrappingAdd(1);
+                    number = 0;
+                    i = i.WrappingAdd(1);
+                    var skipIpv4Suffix = false;
+                    if (CharValue(ipv6AddrText[i]) == I32.FromCharUnchecked(':'))
+                    {
+                        compressorIndex = index;
+                        i = i.WrappingAdd(1);
+                    }
+                    else if (compressorIndex < 0 && index < 6)
+                    {
+                        skipIpv4Suffix = true;
+                    }
 
-                        for (int j = i; j < ipv6AddrText.Length && CharValue(ipv6AddrText[j]) != ':' && j < i + 4; ++j)
+                    if (!skipIpv4Suffix)
+                    {
+                        for (var j = i; j < ipv6AddrText.Length && CharValue(ipv6AddrText[j]) != I32.FromCharUnchecked(':') && j < i.WrappingAdd(4); j = j.WrappingAdd(1))
                         {
-                            if (CharValue(ipv6AddrText[j]) == '.')
+                            if (CharValue(ipv6AddrText[j]) == I32.FromCharUnchecked('.'))
                             {
-                                while (j < ipv6AddrText.Length && CharValue(ipv6AddrText[j]) != '/')
-                                    ++j;
+                                while (j < ipv6AddrText.Length && CharValue(ipv6AddrText[j]) != I32.FromCharUnchecked('/'))
+                                    j = j.WrappingAdd(1);
 
-                                int ipv4 = ParseIpv4HostNumber(ipv6AddrText, i, j);
-                                numbers[index++] = (ushort)(ipv4 >> 16);
-                                numbers[index++] = (ushort)(ipv4 & 0xFFFF);
+                                var ipv4 = ParseIpv4HostNumber(ipv6AddrText, i, j);
+                                numbers[index] = U16.FromI32Unchecked(ipv4 >> 16);
+                                index = index.WrappingAdd(1);
+                                numbers[index] = U16.FromI32Unchecked(ipv4 & 0xFFFF);
+                                index = index.WrappingAdd(1);
                                 i = j;
                                 number = 0;
                                 numberIsValid = false;
                                 break;
                             }
                         }
+                    }
+                }
+                else if (ch == I32.FromCharUnchecked('/'))
+                {
+                    if (numberIsValid)
+                    {
+                        numbers[index] = U16.FromI32Unchecked(number);
+                        index = index.WrappingAdd(1);
+                        numberIsValid = false;
+                    }
 
-                        break;
-
-                    case '/':
-                        if (numberIsValid)
-                        {
-                            numbers[index++] = (ushort)number;
-                            numberIsValid = false;
-                        }
-
-                        i = ipv6AddrText.Length;
-                        break;
-
-                    default:
-                        number = number * 16 + HexConverter.FromChar(ch);
-                        ++i;
-                        break;
+                    i = ipv6AddrText.Length;
+                }
+                else
+                {
+                    number = number.WrappingMul(16).WrappingAdd(HexConverter.FromChar(ch));
+                    i = i.WrappingAdd(1);
                 }
             }
 
             if (numberIsValid)
-                numbers[index++] = (ushort)number;
+            {
+                numbers[index] = U16.FromI32Unchecked(number);
+                index = index.WrappingAdd(1);
+            }
 
             if (compressorIndex > 0)
             {
-                int toIndex = 7;
-                int fromIndex = index - 1;
+                var toIndex = 7;
+                var fromIndex = index.WrappingSub(1);
                 if (fromIndex != toIndex)
                 {
-                    for (int i = index - compressorIndex; i > 0; --i)
+                    for (var i = index.WrappingSub(compressorIndex); i > 0; i = i.WrappingSub(1))
                     {
-                        numbers[toIndex--] = numbers[fromIndex];
-                        numbers[fromIndex--] = 0;
+                        numbers[toIndex] = numbers[fromIndex];
+                        numbers[fromIndex] = U16.FromI32Unchecked(0);
+                        toIndex = toIndex.WrappingSub(1);
+                        fromIndex = fromIndex.WrappingSub(1);
                     }
                 }
             }
@@ -736,22 +756,24 @@ namespace NativeSockets
         /// <param name="start">Index of the first digit of the suffix.</param>
         /// <param name="end">Index one past the last character of the suffix.</param>
         /// <typeparam name="TChar">The character type.</typeparam>
-        /// <returns>The Ipv4 ip as a 32-bit integer in host byte order (big-endian bytes on disk).</returns>
+        /// <returns>The 32-bit value with the first octet in the most significant byte.</returns>
+        [SkipLocalsInit]
         private static int ParseIpv4HostNumber<TChar>(ReadOnlySpan<TChar> ipv6AddrText, int start, int end) where TChar : unmanaged
         {
             Span<byte> numbers = stackalloc byte[4];
-            int ni = 0;
-            for (int i = start; i < end && ni < 4; ++i)
+            var ni = 0;
+            for (var i = start; i < end && ni < 4; i = i.WrappingAdd(1))
             {
-                int b = 0;
+                var b = 0;
                 int ch;
-                while (i < end && (ch = CharValue(ipv6AddrText[i])) != '.' && ch != ':')
+                while (i < end && (ch = CharValue(ipv6AddrText[i])) != I32.FromCharUnchecked('.') && ch != I32.FromCharUnchecked(':'))
                 {
-                    b = b * 10 + ch - '0';
-                    ++i;
+                    b = b.WrappingMul(10).WrappingAdd(ch).WrappingSub(I32.FromCharUnchecked('0'));
+                    i = i.WrappingAdd(1);
                 }
 
-                numbers[ni++] = (byte)b;
+                numbers[ni] = U8.FromI32Unchecked(b);
+                ni = ni.WrappingAdd(1);
             }
 
             return BinaryPrimitivesHelpers.ReadInt32BigEndian(numbers);
@@ -766,58 +788,62 @@ namespace NativeSockets
         /// <returns>The offset after the last written character.</returns>
         private static int FormatByte(byte value, Span<char> destination, int offset)
         {
-            if (value >= 100)
+            if (I32.FromU8Unchecked(value) >= 100)
             {
-                int hundreds = Math.DivRem(value, 100, out int tensAndOnes);
-                int tens = Math.DivRem(tensAndOnes, 10, out int ones);
+                var hundreds = Math.DivRem(I32.FromU8Unchecked(value), 100, out var tensAndOnes);
+                var tens = Math.DivRem(tensAndOnes, 10, out var ones);
 
-                destination[offset] = (char)('0' + hundreds);
-                destination[offset + 1] = (char)('0' + tens);
-                destination[offset + 2] = (char)('0' + ones);
-                return offset + 3;
+                destination[offset] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(hundreds));
+                destination[offset.WrappingAdd(1)] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(tens));
+                destination[offset.WrappingAdd(2)] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(ones));
+                return offset.WrappingAdd(3);
             }
 
-            if (value >= 10)
+            if (I32.FromU8Unchecked(value) >= 10)
             {
-                int tens = Math.DivRem(value, 10, out int ones);
+                var tens = Math.DivRem(I32.FromU8Unchecked(value), 10, out var ones);
 
-                destination[offset] = (char)('0' + tens);
-                destination[offset + 1] = (char)('0' + ones);
-                return offset + 2;
+                destination[offset] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(tens));
+                destination[offset.WrappingAdd(1)] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(ones));
+                return offset.WrappingAdd(2);
             }
 
-            destination[offset] = (char)('0' + value);
-            return offset + 1;
+            destination[offset] = Char.FromI32Unchecked(I32.FromCharUnchecked('0').WrappingAdd(I32.FromU8Unchecked(value)));
+            return offset.WrappingAdd(1);
         }
 
         /// <summary>
         ///     Returns whether the given integer code point is an ASCII digit (0-9).
         /// </summary>
+        /// <param name="value">The integer code point to test.</param>
+        /// <returns>
+        ///     <see langword="true" /> if <paramref name="value" />
+        ///     is an ASCII digit; otherwise, <see langword="false" />.
+        /// </returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static bool IsAsciiDigit(int value) => (uint)(value - '0') <= 9;
+        private static bool IsAsciiDigit(int value) => U32.FromI32Unchecked(value.WrappingSub(I32.FromCharUnchecked('0'))) <= 9U;
 
         /// <summary>
         ///     Reads a single character as an integer code point.
         /// </summary>
+        /// <param name="value">The character to read.</param>
         /// <typeparam name="TChar">
-        ///     Must be <see cref="char" /> or <see cref="byte" />;
-        ///     any other type yields <see cref="int.MaxValue" />.
+        ///     Must be <see cref="char" /> or <see cref="byte" />; any other type yields <see cref="int.MaxValue" />.
         /// </typeparam>
         /// <returns>The unicode code point of the character.</returns>
         /// <remarks>
-        ///     This method intentionally avoids <c>(T)(object)value</c>-style boxing/unboxing
-        ///     casts. JIT behavior for box-to-unbox sequences can be inconsistent across
-        ///     platforms and may not be optimized away. <c>Unsafe.As</c> is used instead to
-        ///     reinterpret the value without boxing.
+        ///     This method intentionally avoids <c>(T)(object)value</c>-style boxing/unboxing casts. JIT
+        ///     behavior for box-to-unbox sequences can be inconsistent across platforms and may not be
+        ///     optimized away. <c>Unsafe.As</c> is used instead to reinterpret the value without boxing.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int CharValue<TChar>(TChar value) where TChar : unmanaged
         {
             if (typeof(TChar) == typeof(char))
-                return Unsafe.As<TChar, char>(ref value);
+                return I32.FromCharUnchecked(Unsafe.As<TChar, char>(ref value));
 
             if (typeof(TChar) == typeof(byte))
-                return Unsafe.As<TChar, byte>(ref value);
+                return I32.FromU8Unchecked(Unsafe.As<TChar, byte>(ref value));
 
             return int.MaxValue;
         }

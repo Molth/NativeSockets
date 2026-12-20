@@ -11,25 +11,24 @@ namespace NativeSockets
     internal static class LinuxSocketOption
     {
         /// <summary>
-        ///     Converts a managed <see cref="SocketOptionLevel" /> to the native Linux socket option level value.
+        ///     Converts a managed <see cref="SocketOptionLevel" /> value to the native Linux socket option level value.
         /// </summary>
         /// <param name="level">The managed socket option level.</param>
         /// <returns>
-        ///     The native integer value for the socket option level.
-        ///     For <see cref="SocketOptionLevel.Socket" />, returns 1 (SOL_SOCKET).
+        ///     The native integer value for the socket option level. For
+        ///     <see cref="SocketOptionLevel.Socket" />, returns 1 (SOL_SOCKET).
         /// </returns>
         public static int ToNativeSocketOptionLevel(SocketOptionLevel level) => level == SocketOptionLevel.Socket ? 1 : (int)level;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketOptionName" /> to the native Linux socket option name value
-        ///     for the specified level, handling level‑specific mappings.
+        ///     Converts a managed <see cref="SocketOptionName" /> value to the native Linux socket
+        ///     option name value for the specified level, handling level‑specific mappings.
         /// </summary>
         /// <param name="level">The socket option level, which determines the namespace of the option name.</param>
         /// <param name="name">The managed socket option name.</param>
         /// <returns>
-        ///     The native integer value for the socket option name, or -1 when the option is not supported
-        ///     on Linux. Returning -1 guarantees that the subsequent option call fails instead of passing
-        ///     through an unmapped value that could behave unexpectedly.
+        ///     The native integer value for the socket option name, or <c>-1</c>
+        ///     if there is no mapping for the specified level and name.
         /// </returns>
         public static int ToNativeSocketOptionName(SocketOptionLevel level, SocketOptionName name) => level switch
         {

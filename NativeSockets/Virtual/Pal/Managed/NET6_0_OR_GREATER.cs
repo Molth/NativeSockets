@@ -17,12 +17,14 @@ namespace NativeSockets
         /// <summary>
         ///     The thread-local <see cref="IPEndPoint" /> used to receive Ipv4 socket addresses.
         /// </summary>
-        [ThreadStatic] private static IPEndPoint? _receiveIpv4;
+        [ThreadStatic]
+        private static IPEndPoint? _receiveIpv4;
 
         /// <summary>
         ///     The thread-local <see cref="IPEndPoint" /> used to receive Ipv6 socket addresses.
         /// </summary>
-        [ThreadStatic] private static IPEndPoint? _receiveIpv6;
+        [ThreadStatic]
+        private static IPEndPoint? _receiveIpv6;
 
         /// <summary>
         ///     Gets the reusable <see cref="IPEndPoint" /> used to receive the sender's socket address.
@@ -38,36 +40,30 @@ namespace NativeSockets
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketAddress">The destination socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a single
-        ///                 instance to reduce allocations. The underlying <see cref="Socket" /> internally
-        ///                 caches <c>_rightEndPoint</c>; since the cached value is a reference, the next
-        ///                 <c>SendTo</c> call goes to the previously cached address again, and the next
-        ///                 <c>ReceiveFrom</c> call also returns the previously cached address again.
+        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
+        ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
+        ///                 the next <c>SendTo</c> call goes to the previously cached address again, and the
+        ///                 next <c>ReceiveFrom</c> call also returns the previously cached address again.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -78,13 +74,13 @@ namespace NativeSockets
             if (socket.AddressFamily != socketAddress.Family)
                 return IoResult.Err(SocketError.AddressFamilyNotSupported);
 
-            SocketError error = socketAddress.ToIpEndPoint(out IPEndPoint? ipEndPoint);
+            var error = socketAddress.ToIpEndPoint(out var ipEndPoint);
             if (error != SocketError.Success)
                 return IoResult.Err(error);
 
             try
             {
-                int num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
+                var num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(SocketError.SocketError);
             }
@@ -103,56 +99,51 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data from a socket address, filling the provided socket address.
+        ///     Receives data from a socket.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a single
-        ///                 instance to reduce allocations. The underlying <see cref="Socket" /> internally
-        ///                 caches <c>_rightEndPoint</c>; since the cached value is a reference, the next
-        ///                 <c>ReceiveFrom</c> call returns the previously cached address again, and the next
-        ///                 <c>SendTo</c> call also goes to the previously cached address again.
+        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
+        ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
+        ///                 the next <c>ReceiveFrom</c> call returns the previously cached address again,
+        ///                 and the next <c>SendTo</c> call also goes to the previously cached address again.
         ///             </description>
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         [return: MustBeUsed]
         public static IoResult ReceiveFrom(Socket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
 
-            EndPoint ipEndPoint = GetReceiveFromIpEndPoint(socket);
+            var ipEndPoint = GetReceiveFromIpEndPoint(socket);
 
             try
             {
-                int num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
+                var num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
 
                 if (num >= 0)
                 {
@@ -181,29 +172,23 @@ namespace NativeSockets
         ///     Sends data from multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -227,14 +212,14 @@ namespace NativeSockets
                     break;
 
                 default:
-                    BuildSendBuffer(buffers, out array, out int bufferLength);
+                    BuildSendBuffer(buffers, out array, out var bufferLength);
                     buffer = array.AsSpan(0, bufferLength);
                     break;
             }
 
             try
             {
-                int num = socket.Send(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), out SocketError socketError);
+                var num = socket.Send(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), out var socketError);
 
                 return socketError == SocketError.Success ? IoResult.Ok(num) : IoResult.Err(socketError);
             }
@@ -261,39 +246,33 @@ namespace NativeSockets
         ///     Sends data from multiple buffers to a socket address.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketAddress">The destination socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a single
-        ///                 instance to reduce allocations. The underlying <see cref="Socket" /> internally
-        ///                 caches <c>_rightEndPoint</c>; since the cached value is a reference, the next
-        ///                 <c>SendTo</c> call goes to the previously cached address again, and the next
-        ///                 <c>ReceiveFrom</c> call also returns the previously cached address again.
+        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
+        ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
+        ///                 the next <c>SendTo</c> call goes to the previously cached address again, and the
+        ///                 next <c>ReceiveFrom</c> call also returns the previously cached address again.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -304,7 +283,7 @@ namespace NativeSockets
             if (socket.AddressFamily != socketAddress.Family)
                 return IoResult.Err(SocketError.AddressFamilyNotSupported);
 
-            SocketError error = socketAddress.ToIpEndPoint(out IPEndPoint? ipEndPoint);
+            var error = socketAddress.ToIpEndPoint(out var ipEndPoint);
             if (error != SocketError.Success)
                 return IoResult.Err(error);
 
@@ -324,14 +303,14 @@ namespace NativeSockets
                     break;
 
                 default:
-                    BuildSendBuffer(buffers, out array, out int bufferLength);
+                    BuildSendBuffer(buffers, out array, out var bufferLength);
                     buffer = array.AsSpan(0, bufferLength);
                     break;
             }
 
             try
             {
-                int num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
+                var num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(SocketError.SocketError);
             }
@@ -358,29 +337,23 @@ namespace NativeSockets
         ///     Receives data into multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -404,14 +377,14 @@ namespace NativeSockets
                     break;
 
                 default:
-                    RentBuffer(buffers, out array, out int bufferLength);
+                    RentBuffer(buffers, out array, out var bufferLength);
                     buffer = array.AsSpan(0, bufferLength);
                     break;
             }
 
             try
             {
-                int num = socket.Receive(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), out SocketError socketError);
+                var num = socket.Receive(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), out var socketError);
 
                 if (socketError == SocketError.Success)
                 {
@@ -442,52 +415,47 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data into multiple buffers from a socket address.
+        ///     Receives data into multiple buffers from a socket.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 When the socket is
-        ///                 non-blocking, consider polling with <c>Poll</c> or <c>PollFlags</c> before sending or
-        ///                 receiving, because frequent <see cref="SocketError.WouldBlock" /> exceptions have a severe
-        ///                 impact on performance.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///                 thrown; always check the returned socket error instead of ignoring or discarding it.
+        ///                 thrown.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a single
-        ///                 instance to reduce allocations. The underlying <see cref="Socket" /> internally
-        ///                 caches <c>_rightEndPoint</c>; since the cached value is a reference, the next
-        ///                 <c>ReceiveFrom</c> call returns the previously cached address again, and the next
-        ///                 <c>SendTo</c> call also goes to the previously cached address again.
+        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
+        ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
+        ///                 the next <c>ReceiveFrom</c> call returns the previously cached address again,
+        ///                 and the next <c>SendTo</c> call also goes to the previously cached address again.
         ///             </description>
         ///         </item>
         ///     </list>
         /// </remarks>
+        [SkipLocalsInit]
         [return: MustBeUsed]
         public static IoResult ReceiveFromVectored(Socket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
 
-            EndPoint ipEndPoint = GetReceiveFromIpEndPoint(socket);
+            var ipEndPoint = GetReceiveFromIpEndPoint(socket);
 
             byte[]? array;
             Span<byte> buffer;
@@ -505,14 +473,14 @@ namespace NativeSockets
                     break;
 
                 default:
-                    RentBuffer(buffers, out array, out int bufferLength);
+                    RentBuffer(buffers, out array, out var bufferLength);
                     buffer = array.AsSpan(0, bufferLength);
                     break;
             }
 
             try
             {
-                int num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
+                var num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
 
                 if (num >= 0)
                 {

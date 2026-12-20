@@ -8,13 +8,12 @@ using System.Runtime.InteropServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Reads bytes as primitives with specific endianness.
+    ///     Provides unaligned read and write operations for primitive values in byte memory with a specific endianness.
     /// </summary>
     internal static class BinaryPrimitivesHelpers
     {
         /// <summary>
-        ///     Write a <see cref="UInt16" /> into a span of bytes,
-        ///     as big endian.
+        ///     Write a <see cref="UInt16" /> into a span of bytes, as big endian.
         /// </summary>
         /// <param name="destination">The span of bytes where the value is to be written.</param>
         /// <param name="value">The value to write into the span of bytes.</param>
@@ -24,12 +23,12 @@ namespace NativeSockets
         {
             if (BitConverter.IsLittleEndian)
                 value = BinaryPrimitives.ReverseEndianness(value);
+
             Unsafe.WriteUnaligned(ref MemoryMarshal.GetReference(destination), value);
         }
 
         /// <summary>
-        ///     Write a <see cref="UInt32" /> into a span of bytes,
-        ///     as big endian.
+        ///     Write a <see cref="UInt32" /> into a span of bytes, as big endian.
         /// </summary>
         /// <param name="destination">The span of bytes where the value is to be written.</param>
         /// <param name="value">The value to write into the span of bytes.</param>
@@ -39,67 +38,118 @@ namespace NativeSockets
         {
             if (BitConverter.IsLittleEndian)
                 value = BinaryPrimitives.ReverseEndianness(value);
+
             Unsafe.WriteUnaligned(ref MemoryMarshal.GetReference(destination), value);
         }
 
         /// <summary>
-        ///     Reads a <see cref="UInt16" /> from the given location,
-        ///     as big endian.
+        ///     Reads a <see cref="UInt16" /> from the given location, as big endian.
         /// </summary>
-        /// <param name="source">The read-only span to read.</param>
-        /// <returns>The big endian value.</returns>
+        /// <param name="source">The read-only span to read. It must contain at least 2 bytes.</param>
+        /// <returns>The value read in big-endian order.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static ushort ReadUInt16BigEndian(ReadOnlySpan<byte> source)
         {
-            ushort result = Unsafe.ReadUnaligned<ushort>(ref MemoryMarshal.GetReference(source));
+            var result = Unsafe.ReadUnaligned<ushort>(ref MemoryMarshal.GetReference(source));
             if (BitConverter.IsLittleEndian)
                 result = BinaryPrimitives.ReverseEndianness(result);
+
             return result;
         }
 
         /// <summary>
-        ///     Reads a <see cref="Int32" /> from the given location,
-        ///     as big endian.
+        ///     Reads a <see cref="Int32" /> from the given location, as big endian.
         /// </summary>
-        /// <param name="source">The read-only span to read.</param>
-        /// <returns>The big endian value.</returns>
+        /// <param name="source">The read-only span to read. It must contain at least 4 bytes.</param>
+        /// <returns>The value read in big-endian order.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int ReadInt32BigEndian(ReadOnlySpan<byte> source)
         {
-            int result = Unsafe.ReadUnaligned<int>(ref MemoryMarshal.GetReference(source));
+            var result = Unsafe.ReadUnaligned<int>(ref MemoryMarshal.GetReference(source));
             if (BitConverter.IsLittleEndian)
                 result = BinaryPrimitives.ReverseEndianness(result);
+
             return result;
         }
 
         /// <summary>
-        ///     Reads a <see cref="UInt32" /> from the given location,
-        ///     as little endian.
+        ///     Reads a <see cref="UInt32" /> from the specified byte offset in little-endian order.
         /// </summary>
-        /// <param name="source">The read-only span to read.</param>
-        /// <returns>The little endian value.</returns>
+        /// <param name="source">
+        ///     The byte span to read from.
+        ///     It must contain at least 4 bytes starting at <paramref name="start" />.
+        /// </param>
+        /// <param name="start">The zero-based byte offset of the value to read.</param>
+        /// <returns>The value read in little-endian order.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is negative or greater than the length of <paramref name="source" />.
+        /// </exception>
+        /// <remarks>
+        ///     The bytes are interpreted as little-endian on every platform, and the read does not require
+        ///     alignment. Only <paramref name="start" /> is validated when slicing; the remaining length is not
+        ///     checked. If the span ends before 4 bytes have been read, the read extends past the span, which is
+        ///     undefined behavior and may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint ReadUInt32LittleEndian(ReadOnlySpan<byte> source)
+        public static uint ReadU32LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU32LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+
+        /// <summary>
+        ///     Reads a <see cref="UInt64" /> from the specified byte offset in little-endian order.
+        /// </summary>
+        /// <param name="source">
+        ///     The byte span to read from.
+        ///     It must contain at least 8 bytes starting at <paramref name="start" />.
+        /// </param>
+        /// <param name="start">The zero-based byte offset of the value to read.</param>
+        /// <returns>The value read in little-endian order.</returns>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="start" /> is negative or greater than the length of <paramref name="source" />.
+        /// </exception>
+        /// <remarks>
+        ///     The bytes are interpreted as little-endian on every platform, and the read does not require
+        ///     alignment. Only <paramref name="start" /> is validated when slicing; the remaining length is not
+        ///     checked. If the span ends before 8 bytes have been read, the read extends past the span, which is
+        ///     undefined behavior and may fault.
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static ulong ReadU64LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU64LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+
+        /// <summary>
+        ///     Reads an unaligned <see cref="UInt32" /> in little-endian order.
+        /// </summary>
+        /// <param name="source">The first of 4 readable bytes.</param>
+        /// <returns>The value read in little-endian order.</returns>
+        /// <remarks>
+        ///     The read does not require alignment. The source is not validated, so callers must ensure that at
+        ///     least 4 readable bytes are available. Otherwise, the result is undefined and the read may fault.
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static uint ReadU32LittleEndian(ref byte source)
         {
-            uint result = Unsafe.ReadUnaligned<uint>(ref MemoryMarshal.GetReference(source));
-            if (!BitConverter.IsLittleEndian)
-                result = BinaryPrimitives.ReverseEndianness(result);
-            return result;
+            var result = Unsafe.ReadUnaligned<uint>(ref source);
+            if (BitConverter.IsLittleEndian)
+                return result;
+
+            return BinaryPrimitives.ReverseEndianness(result);
         }
 
         /// <summary>
-        ///     Reads a <see cref="UInt64" /> from the given location,
-        ///     as little endian.
+        ///     Reads an unaligned <see cref="UInt64" /> in little-endian order.
         /// </summary>
-        /// <param name="source">The read-only span to read.</param>
-        /// <returns>The little endian value.</returns>
+        /// <param name="source">The first of 8 readable bytes.</param>
+        /// <returns>The value read in little-endian order.</returns>
+        /// <remarks>
+        ///     The read does not require alignment. The source is not validated, so callers must ensure that at
+        ///     least 8 readable bytes are available. Otherwise, the result is undefined and the read may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong ReadUInt64LittleEndian(ReadOnlySpan<byte> source)
+        public static ulong ReadU64LittleEndian(ref byte source)
         {
-            ulong result = Unsafe.ReadUnaligned<ulong>(ref MemoryMarshal.GetReference(source));
-            if (!BitConverter.IsLittleEndian)
-                result = BinaryPrimitives.ReverseEndianness(result);
-            return result;
+            var result = Unsafe.ReadUnaligned<ulong>(ref source);
+            if (BitConverter.IsLittleEndian)
+                return result;
+
+            return BinaryPrimitives.ReverseEndianness(result);
         }
     }
 }

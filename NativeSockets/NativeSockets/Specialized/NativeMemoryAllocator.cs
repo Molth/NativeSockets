@@ -12,52 +12,69 @@ namespace NativeSockets
     internal static unsafe class NativeMemoryAllocator
     {
         /// <summary>
-        ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
-        /// <exception cref="OutOfMemoryException">Allocating memory failed.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
+        ///     exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* AlignedAlloc<T>(uint elementCount) where T : unmanaged
+        public static T* AlignedAlloc<T>(nuint elementCount) where T : unmanaged
         {
-            uint byteCount = checked(elementCount * (uint)Unsafe.SizeOf<T>());
-            uint alignment = AlignOf<T>();
-            return (T*)AlignedAlloc(byteCount, alignment);
+            var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
+            return (T*)AlignedAlloc(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
-        ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
+        ///     Allocates aligned storage for unmanaged elements and clears the requested bytes.
         /// </summary>
         /// <param name="elementCount">The count, in elements, of the block to allocate.</param>
+        /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
-        /// <exception cref="OutOfMemoryException">Allocating memory failed.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
+        ///     exceeds the maximum native-sized value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* AlignedAllocZeroed<T>(uint elementCount) where T : unmanaged
+        public static T* AlignedAllocZeroed<T>(nuint elementCount) where T : unmanaged
         {
-            uint byteCount = checked(elementCount * (uint)Unsafe.SizeOf<T>());
-            uint alignment = AlignOf<T>();
-            return (T*)AlignedAllocZeroed(byteCount, alignment);
+            var byteCount = elementCount * Usize.FromI32Unchecked(Unsafe.SizeOf<T>());
+            return (T*)AlignedAllocZeroed(byteCount, UnsafeUtilities.AlignOf<T>());
         }
 
         /// <summary>
         ///     Allocates an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
         /// <param name="byteCount">The size, in bytes, of the block to allocate.</param>
-        /// <param name="alignment">The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.</param>
+        /// <param name="alignment">
+        ///     The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.
+        /// </param>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
-        /// <exception cref="ArgumentException"><paramref name="alignment" /> is not a power of <c>2</c>.</exception>
-        /// <exception cref="OutOfMemoryException">Allocating memory failed.</exception>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void* AlignedAlloc(uint byteCount, uint alignment)
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size overflows a native-sized integer
+        ///     on .NET versions earlier than .NET 6.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void* AlignedAlloc(nuint byteCount, nuint alignment)
         {
 #if NET6_0_OR_GREATER
             return NativeMemory.AlignedAlloc(byteCount, alignment);
 #else
             ThrowHelpers.ThrowIfAlignmentNotBePow2(alignment, ExceptionArgument.alignment);
-            uint byteOffset = alignment - 1 + (uint)Unsafe.SizeOf<nint>();
-            void* ptr = (void*)Marshal.AllocHGlobal((nint)(byteCount + byteOffset));
-            void* result = (void*)(((nint)ptr + (nint)byteOffset) & ~((nint)alignment - 1));
-            Unsafe.Subtract(ref Unsafe.AsRef<nint>(result), 1) = (nint)ptr;
+            var byteOffset = alignment.WrappingAdd(Usize.FromI32Unchecked(Unsafe.SizeOf<nuint>()).WrappingSub(Usize.FromI32Unchecked(1)));
+            var allocationSize = Isize.FromUsize(byteCount + byteOffset);
+            var ptr = (void*)Usize.FromIsizeUnchecked(Marshal.AllocHGlobal(allocationSize));
+            var result = (void*)(Usize.FromPtrUnchecked(ptr).WrappingAdd(byteOffset) & ~alignment.WrappingSub(Usize.FromI32Unchecked(1)));
+            Unsafe.Subtract(ref Unsafe.AsRef<nuint>(result), 1) = Usize.FromPtrUnchecked(ptr);
             return result;
 #endif
         }
@@ -66,33 +83,31 @@ namespace NativeSockets
         ///     Allocates and zeroes an aligned block of memory of the specified size and alignment, in bytes.
         /// </summary>
         /// <param name="byteCount">The size, in bytes, of the block to allocate.</param>
-        /// <param name="alignment">The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.</param>
+        /// <param name="alignment">
+        ///     The alignment, in bytes, of the block to allocate. This must be a power of <c>2</c>.
+        /// </param>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
-        /// <exception cref="ArgumentException"><paramref name="alignment" /> is not a power of <c>2</c>.</exception>
-        /// <exception cref="OutOfMemoryException">Allocating memory failed.</exception>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void* AlignedAllocZeroed(uint byteCount, uint alignment)
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="alignment" /> is not a power of two.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size overflows a native-sized integer
+        ///     on .NET versions earlier than .NET 6.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public static void* AlignedAllocZeroed(nuint byteCount, nuint alignment)
         {
-#if NET6_0_OR_GREATER
-            void* ptr = NativeMemory.AlignedAlloc(byteCount, alignment);
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(ptr), 0, byteCount);
-            return ptr;
-#else
-            ThrowHelpers.ThrowIfAlignmentNotBePow2(alignment, ExceptionArgument.alignment);
-            uint byteOffset = alignment - 1 + (uint)Unsafe.SizeOf<nint>();
-            void* ptr = (void*)Marshal.AllocHGlobal((nint)(byteCount + byteOffset));
-            void* result = (void*)(((nint)ptr + (nint)byteOffset) & ~((nint)alignment - 1));
-            Unsafe.Subtract(ref Unsafe.AsRef<nint>(result), 1) = (nint)ptr;
-            SpanHelpers.Set(ref Unsafe.AsRef<byte>(result), 0, byteCount);
+            var result = AlignedAlloc(byteCount, alignment);
+            UnsafeUtilities.Set(ref Unsafe.AsRef<byte>(result), U8.FromI32Unchecked(0), byteCount);
             return result;
-#endif
         }
 
         /// <summary>
         ///     Frees an aligned block of memory.
         /// </summary>
         /// <param name="ptr">A pointer to the aligned block of memory that should be freed.</param>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void AlignedFree(void* ptr)
         {
 #if NET6_0_OR_GREATER
@@ -100,34 +115,9 @@ namespace NativeSockets
 #else
             if (ptr == null)
                 return;
-            Marshal.FreeHGlobal(Unsafe.Subtract(ref Unsafe.AsRef<nint>(ptr), 1));
+
+            Marshal.FreeHGlobal(Isize.FromUsizeUnchecked(Unsafe.Subtract(ref Unsafe.AsRef<nuint>(ptr), 1)));
 #endif
-        }
-
-        /// <summary>
-        ///     Gets the alignment, in bytes, of the specified unmanaged type.
-        /// </summary>
-        /// <typeparam name="T">The unmanaged type whose alignment is to be determined.</typeparam>
-        /// <returns>The alignment, in bytes, of type <typeparamref name="T" />.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint AlignOf<T>() where T : unmanaged => (uint)(Unsafe.SizeOf<AlignOfHelper<T>>() - Unsafe.SizeOf<T>());
-
-        /// <summary>
-        ///     Helper structure for calculating type alignment.
-        /// </summary>
-        /// <typeparam name="T">The unmanaged type being measured.</typeparam>
-        [StructLayout(LayoutKind.Sequential)]
-        private readonly struct AlignOfHelper<T> where T : unmanaged
-        {
-            /// <summary>
-            ///     Padding byte used for alignment calculation.
-            /// </summary>
-            private readonly byte _dummy;
-
-            /// <summary>
-            ///     The typed data used for alignment measurement.
-            /// </summary>
-            private readonly T _data;
         }
     }
 }

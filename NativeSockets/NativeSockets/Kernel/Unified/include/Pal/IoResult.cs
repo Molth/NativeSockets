@@ -8,9 +8,8 @@ using System.Runtime.InteropServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Represents the result of a socket I/O operation:
-    ///     the number of bytes transferred if the operation succeeded,
-    ///     or the socket error that occurred if the operation failed.
+    ///     Represents the result of a socket I/O operation: the number of bytes transferred if
+    ///     the operation succeeded, or the socket error that occurred if the operation failed.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     public readonly struct IoResult : IEquatable<IoResult>, IComparable<IoResult>
@@ -33,10 +32,13 @@ namespace NativeSockets
         /// <summary>
         ///     Gets the number of bytes transferred.
         /// </summary>
-        /// <returns>
+        /// <value>
         ///     <list type="bullet">
         ///         <item>
-        ///             <description>The number of bytes transferred if the operation succeeded.</description>
+        ///             <description>
+        ///                 The number of bytes transferred if the operation succeeded, which can be zero for an empty
+        ///                 datagram.
+        ///             </description>
         ///         </item>
         ///         <item>
         ///             <description><c>-1</c> if the operation failed.</description>
@@ -45,28 +47,28 @@ namespace NativeSockets
         ///             <description><see cref="int.MinValue" /> if no tag has been assigned.</description>
         ///         </item>
         ///     </list>
-        /// </returns>
+        /// </value>
         public int BytesTransferred => GetBytesTransferred();
 
         /// <summary>
         ///     Gets the socket error that occurred.
         /// </summary>
-        /// <returns>
+        /// <value>
         ///     <list type="bullet">
         ///         <item>
-        ///             <description><see cref="System.Net.Sockets.SocketError.Success" /> if the operation succeeded.</description>
+        ///             <description><see cref="SocketError.Success" /> if the operation succeeded.</description>
         ///         </item>
         ///         <item>
         ///             <description>The socket error if the operation failed.</description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 <see cref="System.Net.Sockets.SocketError" /> with value <see cref="int.MinValue" />
-        ///                 if no tag has been assigned.
+        ///                 A socket error with value
+        ///                 <see cref="int.MinValue" /> if no tag has been assigned.
         ///             </description>
         ///         </item>
         ///     </list>
-        /// </returns>
+        /// </value>
         public SocketError SocketError => GetSocketError();
 
         /// <summary>
@@ -85,10 +87,10 @@ namespace NativeSockets
         ///     Creates an <see cref="IoResult" /> representing an operation that has succeeded.
         /// </summary>
         /// <param name="bytesTransferred">The number of bytes transferred.</param>
-        /// <returns>An <see cref="IoResult" /> with <see cref="System.Net.Sockets.SocketError.Success" />.</returns>
+        /// <returns>An <see cref="IoResult" /> with <see cref="SocketError.Success" />.</returns>
         /// <remarks>
-        ///     The <paramref name="bytesTransferred" /> value is expected to be <c>&gt;= 0</c>.
-        ///     No runtime validation is performed.
+        ///     The <paramref name="bytesTransferred" /> value is expected
+        ///     to be <c>&gt;= 0</c>. No runtime validation is performed.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult Ok(int bytesTransferred) => new(IoTag.Ok, bytesTransferred);
@@ -100,8 +102,7 @@ namespace NativeSockets
         /// <returns>An <see cref="IoResult" /> with <c>-1</c> as the number of bytes transferred.</returns>
         /// <remarks>
         ///     The <paramref name="socketError" /> value is expected not to be
-        ///     <see cref="System.Net.Sockets.SocketError.Success" />.
-        ///     No runtime validation is performed.
+        ///     <see cref="SocketError.Success" />. No runtime validation is performed.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult Err(SocketError socketError) => new(IoTag.Err, (int)socketError);
@@ -122,10 +123,6 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </returns>
-        /// <remarks>
-        ///     Do not use a <c>switch</c> statement here;
-        ///     keep the <c>if</c>-based checks.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private int GetBytesTransferred()
         {
@@ -144,23 +141,19 @@ namespace NativeSockets
         /// <returns>
         ///     <list type="bullet">
         ///         <item>
-        ///             <description><see cref="System.Net.Sockets.SocketError.Success" /> if the operation succeeded.</description>
+        ///             <description><see cref="SocketError.Success" /> if the operation succeeded.</description>
         ///         </item>
         ///         <item>
         ///             <description>The socket error if the operation failed.</description>
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 <see cref="System.Net.Sockets.SocketError" /> with value <see cref="int.MinValue" />
-        ///                 if no tag has been assigned.
+        ///                 A socket error with value
+        ///                 <see cref="int.MinValue" /> if no tag has been assigned.
         ///             </description>
         ///         </item>
         ///     </list>
         /// </returns>
-        /// <remarks>
-        ///     Do not use a <c>switch</c> statement here;
-        ///     keep the <c>if</c>-based checks.
-        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private SocketError GetSocketError()
         {
@@ -176,16 +169,22 @@ namespace NativeSockets
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
-        public bool Equals(IoResult other) => SpanHelpers.Equals(ref Unsafe.AsRef(in this), ref other);
+        /// <param name="other">The value to compare with this instance.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
+        public bool Equals(IoResult other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
-        ///     Compares the current instance with another object of the same type and returns an integer that indicates
-        ///     whether the current instance precedes, follows, or occurs in the same position in the sort order as the other
-        ///     object.
+        ///     Compares the current instance with another object of the same type and
+        ///     returns an integer that indicates whether the current instance precedes,
+        ///     follows, or occurs in the same position in the sort order as the other object.
         /// </summary>
         /// <param name="other">An object to compare with this instance.</param>
         /// <returns>
-        ///     A value that indicates the relative order of the objects being compared. The return value has these meanings:
+        ///     A value that indicates the relative order of the objects
+        ///     being compared. The return value has these meanings:
         ///     <list type="table">
         ///         <listheader>
         ///             <term> Value</term><description> Meaning</description>
@@ -196,7 +195,9 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <term> Zero</term>
-        ///             <description> This instance occurs in the same position in the sort order as <paramref name="other" />.</description>
+        ///             <description>
+        ///                 This instance occurs in the same position in the sort order as <paramref name="other" />.
+        ///             </description>
         ///         </item>
         ///         <item>
         ///             <term> Greater than zero</term>
@@ -204,26 +205,50 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </returns>
-        public int CompareTo(IoResult other) => SpanHelpers.Compare(ref Unsafe.AsRef(in this), ref other);
+        public int CompareTo(IoResult other) => NativeBitwise.Compare(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
+        /// <param name="obj">The object to compare with this instance.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public override bool Equals(object? obj) => obj is IoResult other && other.Equals(this);
 
         /// <summary>
         ///     Returns the hash code for this instance.
         /// </summary>
+        /// <returns>The hash code for this instance.</returns>
         public override int GetHashCode() => NativeHashCode.GetHashCode(this);
+
+        /// <summary>
+        ///     Returns the string representation of this instance.
+        /// </summary>
+        /// <returns>The string representation of this instance.</returns>
+        public override string ToString() => "IoResult";
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
         /// </summary>
+        /// <param name="left">The first value to compare.</param>
+        /// <param name="right">The second value to compare.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public static bool operator ==(IoResult left, IoResult right) => left.Equals(right);
 
         /// <summary>
         ///     Indicates whether the current object is not equal to another object.
         /// </summary>
+        /// <param name="left">The first value to compare.</param>
+        /// <param name="right">The second value to compare.</param>
+        /// <returns>
+        ///     <see langword="true" /> if this instance is not equal to
+        ///     the other object; otherwise, <see langword="false" />.
+        /// </returns>
         public static bool operator !=(IoResult left, IoResult right) => !left.Equals(right);
     }
 }

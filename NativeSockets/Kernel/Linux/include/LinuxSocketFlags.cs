@@ -27,8 +27,8 @@ namespace NativeSockets
         private const int MSG_TRUNC = 0x0020;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native Linux integer representation for send operations.
+        ///     Converts a managed <see cref="SocketFlags" /> value to its
+        ///     native Linux integer representation for send operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -36,8 +36,8 @@ namespace NativeSockets
         public static int ToNativeSendSocketFlags(SocketFlags stdFlags) => ((int)stdFlags & SF_MSG_DONTROUTE) == 0 ? 0 : MSG_DONTROUTE;
 
         /// <summary>
-        ///     Converts a managed <see cref="SocketFlags" /> value to
-        ///     its native Linux integer representation for receive operations.
+        ///     Converts a managed <see cref="SocketFlags" /> value to its
+        ///     native Linux integer representation for receive operations.
         /// </summary>
         /// <param name="stdFlags">The managed flags.</param>
         /// <returns>The native integer value.</returns>
@@ -45,8 +45,8 @@ namespace NativeSockets
         public static int ToNativeReceiveSocketFlags(SocketFlags stdFlags) => ((int)stdFlags & SF_MSG_PEEK) == 0 ? 0 : MSG_PEEK;
 
         /// <summary>
-        ///     Converts a native Linux socket flag integer value to
-        ///     a managed <see cref="SocketFlags" /> for receive operations.
+        ///     Converts a native Linux socket flag integer value to a
+        ///     managed <see cref="SocketFlags" /> value for receive operations.
         /// </summary>
         /// <param name="nativeFlags">The native integer value.</param>
         /// <returns>The managed <see cref="SocketFlags" /> value.</returns>

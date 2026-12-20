@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using static NativeSockets.UnixNativeLibName;
@@ -25,22 +26,23 @@ namespace NativeSockets
         private static extern uint _if_nametoindex(void* __utf8_interfaceName_native);
 
         /// <summary>
-        ///     Resolves a network interface name to its interface index, which is used as the Ipv6 scope id
-        ///     for link‑local and site‑local addresses.
+        ///     Resolves a network interface name to its interface index, which is
+        ///     used as the Ipv6 scope id for link‑local and site‑local addresses.
         /// </summary>
         /// <param name="interfaceName">The name of the network interface.</param>
         /// <returns>The interface index on success; otherwise 0.</returns>
+        [SkipLocalsInit]
         public static uint InterfaceNameToIndex(ReadOnlySpan<char> interfaceName)
         {
-            int byteCount = Encoding.UTF8.GetByteCount(interfaceName) + 1;
+            var byteCount = Encoding.UTF8.GetByteCount(interfaceName) + 1;
 
             uint __interfaceIndex_native;
 
-            using (NativeScopedArray<byte> __buffers_native = new NativeScopedArray<byte>(stackalloc byte[512], byteCount))
+            using (var __buffers_native = NativeScopedArray<byte>.CreateOrFrom(stackalloc byte[512], byteCount))
             {
-                Span<byte> buffer = __buffers_native.AsSpan();
+                var buffer = __buffers_native.AsSpan();
                 Encoding.UTF8.GetBytes(interfaceName, buffer);
-                buffer[^1] = (byte)'\0';
+                buffer[^1] = U8.FromCharUnchecked('\0');
 
                 __interfaceIndex_native = _if_nametoindex(__buffers_native.Buffer);
             }

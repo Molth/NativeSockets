@@ -6,17 +6,17 @@ using System.Security.Cryptography;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Represents a pseudo-random number generator, which is an algorithm that produces a sequence of numbers
-    ///     that meet certain statistical requirements for randomness.
+    ///     Provides random values for unmanaged types.
     /// </summary>
     internal static class NativeRandom
     {
         /// <summary>
-        ///     Generates a random value of blittable type.
+        ///     Generates a random value of an unmanaged type.
         /// </summary>
-        /// <typeparam name="T">The blittable type.</typeparam>
+        /// <typeparam name="T">The unmanaged type.</typeparam>
         /// <returns>The randomly generated value.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static T Next<T>() where T : unmanaged
         {
             Unsafe.SkipInit(out T result);

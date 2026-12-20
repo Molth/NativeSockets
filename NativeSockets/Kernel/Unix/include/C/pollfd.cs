@@ -7,8 +7,7 @@
 namespace NativeSockets
 {
     /// <summary>
-    ///     Represents a file descriptor to be monitored by
-    ///     the <c>poll</c> system call on Unix-like systems.
+    ///     Represents a file descriptor to be monitored by the <c>poll</c> system call on Unix-like systems.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     internal struct pollfd

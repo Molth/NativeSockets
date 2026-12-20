@@ -19,13 +19,12 @@ namespace NativeSockets
         /// <param name="dualMode">true to enable dual-mode; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetDualMode(this NativeSocket socket, bool dualMode)
         {
-            int optionValue = dualMode ? 0 : 1;
+            var optionValue = dualMode ? 0 : 1;
             return socket.SetOption(SocketOptionLevel.IPv6, SocketOptionName.IPv6Only, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
         }
 
@@ -36,17 +35,16 @@ namespace NativeSockets
         /// <param name="reuseAddress">true to allow the local socket address to be reused; false to disallow.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetReuseAddress(this NativeSocket socket, bool reuseAddress)
         {
-            int optionValue = reuseAddress ? 1 : 0;
+            var optionValue = reuseAddress ? 1 : 0;
 
             if (!OsName.IsWindows())
             {
-                SocketError error = socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.ReuseUnicastPort, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
+                var error = socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.ReuseUnicastPort, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
                 if (error != SocketError.Success)
                     return error;
             }
@@ -55,19 +53,18 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Sets whether the socket should not fragment packets.
+        ///     Sets whether the socket should not fragment Ipv4 packets.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="dontFragment">true to not fragment packets; false otherwise.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetDontFragment(this NativeSocket socket, bool dontFragment)
         {
-            int optionValue = dontFragment ? OsName.IsLinux() ? 2 : 1 : 0;
+            var optionValue = dontFragment ? OsName.IsLinux() ? 2 : 1 : 0;
             return socket.SetOption(SocketOptionLevel.IP, SocketOptionName.DontFragment, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
         }
 
@@ -78,13 +75,12 @@ namespace NativeSockets
         /// <param name="dontRoute">true to not route packets; false otherwise.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetDontRoute(this NativeSocket socket, bool dontRoute)
         {
-            int optionValue = dontRoute ? 1 : 0;
+            var optionValue = dontRoute ? 1 : 0;
             return socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.DontRoute, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
         }
 
@@ -95,25 +91,23 @@ namespace NativeSockets
         /// <param name="enableBroadcast">true to enable broadcasting; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetEnableBroadcast(this NativeSocket socket, bool enableBroadcast)
         {
-            int optionValue = enableBroadcast ? 1 : 0;
+            var optionValue = enableBroadcast ? 1 : 0;
             return socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, MemoryMarshalHelpers.AsReadOnlyBytes(ref optionValue));
         }
 
         /// <summary>
-        ///     Sets the time-to-live value for the socket.
+        ///     Sets the Ipv4 time-to-live or Ipv6 hop limit for the socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="ttl">The time-to-live value.</param>
+        /// <param name="ttl">The time-to-live value or hop limit.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetTtl(this NativeSocket socket, int ttl) => socket.IsIpv4 ? socket.SetOption(SocketOptionLevel.IP, SocketOptionName.IpTimeToLive, MemoryMarshalHelpers.AsReadOnlyBytes(ref ttl)) : socket.SetOption(SocketOptionLevel.IPv6, SocketOptionName.HopLimit, MemoryMarshalHelpers.AsReadOnlyBytes(ref ttl));
@@ -125,8 +119,7 @@ namespace NativeSockets
         /// <param name="sendBufferSize">The size of the send buffer, in bytes.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetSendBufferSize(this NativeSocket socket, int sendBufferSize) => socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.SendBuffer, MemoryMarshalHelpers.AsReadOnlyBytes(ref sendBufferSize));
@@ -138,8 +131,7 @@ namespace NativeSockets
         /// <param name="receiveBufferSize">The size of the receive buffer, in bytes.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetReceiveBufferSize(this NativeSocket socket, int receiveBufferSize) => socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.ReceiveBuffer, MemoryMarshalHelpers.AsReadOnlyBytes(ref receiveBufferSize));
@@ -148,18 +140,17 @@ namespace NativeSockets
         ///     Sets the send timeout for the socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="milliseconds">The send timeout in milliseconds.</param>
+        /// <param name="milliseconds">The send timeout in milliseconds, or <c>0</c> for no timeout.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetSendTimeout(this NativeSocket socket, int milliseconds)
         {
             if (!OsName.IsWindows())
             {
-                UnixTimeValue timeout = new UnixTimeValue();
+                UnixTimeValue timeout = default;
                 UnixNativeLib.MillisecondsToTimeValue(milliseconds, ref timeout);
 
                 return socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.SendTimeout, MemoryMarshalHelpers.AsReadOnlyBytes(ref timeout));
@@ -172,18 +163,17 @@ namespace NativeSockets
         ///     Sets the receive timeout for the socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="milliseconds">The receive timeout in milliseconds.</param>
+        /// <param name="milliseconds">The receive timeout in milliseconds, or <c>0</c> for no timeout.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetReceiveTimeout(this NativeSocket socket, int milliseconds)
         {
             if (!OsName.IsWindows())
             {
-                UnixTimeValue timeout = new UnixTimeValue();
+                UnixTimeValue timeout = default;
                 UnixNativeLib.MillisecondsToTimeValue(milliseconds, ref timeout);
 
                 return socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.ReceiveTimeout, MemoryMarshalHelpers.AsReadOnlyBytes(ref timeout));
@@ -199,11 +189,10 @@ namespace NativeSockets
         /// <param name="socketAddress">The socket address to bind to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Bind(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.BindIpv4(socket, (sockaddr_in4*)&socketAddress) : SocketPal.BindIpv6(socket, (sockaddr_in6*)&socketAddress);
+        public static SocketError Bind(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.BindIpv4(socket.Handle, (sockaddr_in4*)&socketAddress) : SocketPal.BindIpv6(socket.Handle, (sockaddr_in6*)&socketAddress);
 
         /// <summary>
         ///     Connects a socket to a socket address.
@@ -212,11 +201,10 @@ namespace NativeSockets
         /// <param name="socketAddress">The socket address to connect to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Connect(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.ConnectIpv4(socket, (sockaddr_in4*)&socketAddress) : SocketPal.ConnectIpv6(socket, (sockaddr_in6*)&socketAddress);
+        public static SocketError Connect(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.ConnectIpv4(socket.Handle, (sockaddr_in4*)&socketAddress) : SocketPal.ConnectIpv6(socket.Handle, (sockaddr_in6*)&socketAddress);
 
         /// <summary>
         ///     Sets a socket option.
@@ -227,37 +215,17 @@ namespace NativeSockets
         /// <param name="value">The option value.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The <paramref name="level" /> and <paramref name="name" /> values are mapped to their native
-        ///                 platform equivalents by the underlying socket layer.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The <paramref name="value" /> bytes are passed through unmodified; the platform interprets the
-        ///                 buffer according to the mapped option.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
-        ///                 <paramref name="level" /> and <paramref name="name" /> is guaranteed.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetOption(this NativeSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value)
         {
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
             {
-                return SocketPal.SetOption(socket, level, name, pValue, value.Length);
+                return SocketPal.SetOption(socket.Handle, level, name, pValue, value.Length);
             }
         }
 
@@ -267,42 +235,22 @@ namespace NativeSockets
         /// <param name="socket">The socket handle.</param>
         /// <param name="level">The option level.</param>
         /// <param name="name">The option name.</param>
-        /// <param name="value">The buffer to receive the option value.</param>
+        /// <param name="value">The buffer to receive the option value, sliced to the actual length on success.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The <paramref name="level" /> and <paramref name="name" /> values are mapped to their native
-        ///                 platform equivalents by the underlying socket layer.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The <paramref name="value" /> buffer is passed through unmodified; the platform populates the
-        ///                 buffer according to the mapped option.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
-        ///                 <paramref name="level" /> and <paramref name="name" /> is guaranteed.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetOption(this NativeSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value)
         {
-            int length = value.Length;
+            var length = value.Length;
             SocketError error;
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
             {
-                error = SocketPal.GetOption(socket, level, name, pValue, &length);
+                error = SocketPal.GetOption(socket.Handle, level, name, pValue, &length);
             }
 
             if (error == SocketError.Success)
@@ -315,20 +263,19 @@ namespace NativeSockets
         ///     Sets a socket option.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="level">The option level.</param>
-        /// <param name="name">The option name.</param>
+        /// <param name="level">The native option level.</param>
+        /// <param name="name">The native option name.</param>
         /// <param name="value">The option value.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetRawOption(this NativeSocket socket, int level, int name, ReadOnlySpan<byte> value)
         {
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
             {
-                return SocketPal.SetRawOption(socket, level, name, pValue, value.Length);
+                return SocketPal.SetRawOption(socket.Handle, level, name, pValue, value.Length);
             }
         }
 
@@ -336,22 +283,21 @@ namespace NativeSockets
         ///     Gets a socket option.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="level">The option level.</param>
-        /// <param name="name">The option name.</param>
-        /// <param name="value">The buffer to receive the option value.</param>
+        /// <param name="level">The native option level.</param>
+        /// <param name="name">The native option name.</param>
+        /// <param name="value">The buffer to receive the option value, sliced to the actual length on success.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetRawOption(this NativeSocket socket, int level, int name, ref Span<byte> value)
         {
-            int length = value.Length;
+            var length = value.Length;
             SocketError error;
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
             {
-                error = SocketPal.GetRawOption(socket, level, name, pValue, &length);
+                error = SocketPal.GetRawOption(socket.Handle, level, name, pValue, &length);
             }
 
             if (error == SocketError.Success)
@@ -367,53 +313,62 @@ namespace NativeSockets
         /// <param name="blocking">true for blocking; false for non-blocking.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError SetBlocking(this NativeSocket socket, bool blocking) => SocketPal.SetBlocking(socket, blocking);
+        public static SocketError SetBlocking(this NativeSocket socket, bool blocking) => SocketPal.SetBlocking(socket.Handle, blocking);
 
         /// <summary>
         ///     Polls a socket for pending events.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="microseconds">The timeout in microseconds.</param>
+        /// <param name="microseconds">
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
+        ///     or <c>-1</c> to wait without a timeout.
+        /// </param>
         /// <param name="mode">The select mode.</param>
-        /// <param name="status">When this method returns, contains true if the socket is ready, false otherwise.</param>
+        /// <param name="status">
+        ///     On success, <see langword="true" /> if the socket is ready for the requested mode;
+        ///     otherwise, <see langword="false" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Poll(this NativeSocket socket, int microseconds, SelectMode mode, out bool status) => SocketPal.Poll(socket, microseconds, mode, out status);
+        public static SocketError Poll(this NativeSocket socket, int microseconds, SelectMode mode, out bool status) => SocketPal.Poll(socket.Handle, microseconds, mode, out status);
 
         /// <summary>
         ///     Polls a socket for pending events.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="microseconds">The timeout in microseconds.</param>
-        /// <param name="inFlags">The select mode.</param>
-        /// <param name="outFlags">When this method returns, contains the poll result flags.</param>
+        /// <param name="microseconds">
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
+        ///     or <c>-1</c> to wait without a timeout.
+        /// </param>
+        /// <param name="inFlags">The polling flags to check.</param>
+        /// <param name="outFlags">
+        ///     On success, the flags for ready events, or <see cref="SelectModeFlags.None" />
+        ///     if no requested events are ready.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError PollFlags(this NativeSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => SocketPal.PollFlags(socket, microseconds, inFlags, out outFlags);
+        public static SocketError PollFlags(this NativeSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => SocketPal.PollFlags(socket.Handle, microseconds, inFlags, out outFlags);
 
         /// <summary>
         ///     Gets the local name (socket address) of a socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="socketAddress">The socket address to receive the local name into.</param>
+        /// <param name="socketAddress">When this method returns successfully, contains the local socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static SocketError GetName(this NativeSocket socket, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
@@ -425,7 +380,7 @@ namespace NativeSockets
             }
 
             if (socket.IsIpv4 && result == SocketError.Success)
-                SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), 16), 0, 12);
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), Isize.FromI32Unchecked(16)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(12));
 
             return result;
         }
@@ -436,21 +391,22 @@ namespace NativeSockets
         /// <param name="socket">The socket handle.</param>
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult Send(this NativeSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags)
         {
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
             {
-                return SocketPal.Send(socket, pBuffer, buffer.Length, socketFlags);
+                return SocketPal.Send(socket.Handle, pBuffer, buffer.Length, socketFlags);
             }
         }
 
@@ -461,14 +417,15 @@ namespace NativeSockets
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketAddress">The destination socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult SendTo(this NativeSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress)
@@ -488,41 +445,44 @@ namespace NativeSockets
         /// <param name="socket">The socket handle.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult Receive(this NativeSocket socket, Span<byte> buffer, SocketFlags socketFlags)
         {
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
             {
-                return SocketPal.Receive(socket, pBuffer, buffer.Length, socketFlags);
+                return SocketPal.Receive(socket.Handle, pBuffer, buffer.Length, socketFlags);
             }
         }
 
         /// <summary>
-        ///     Receives data from a socket address, filling the provided socket address.
+        ///     Receives data from a socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static IoResult ReceiveFrom(this NativeSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
@@ -537,7 +497,7 @@ namespace NativeSockets
             }
 
             if (socket.IsIpv4 && result.SocketError == SocketError.Success)
-                SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), 16), 0, 12);
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), Isize.FromI32Unchecked(16)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(12));
 
             return result;
         }
@@ -546,16 +506,17 @@ namespace NativeSockets
         ///     Sends data from multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult SendVectored(this NativeSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags)
@@ -570,17 +531,18 @@ namespace NativeSockets
         ///     Sends data from multiple buffers to a socket address.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
         /// <param name="socketAddress">The destination socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static IoResult SendToVectored(this NativeSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress)
@@ -598,26 +560,26 @@ namespace NativeSockets
         ///     Receives data into multiple buffers on a connected socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -632,35 +594,36 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Receives data into multiple buffers from a socket address.
+        ///     Receives data into multiple buffers from a socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="buffers">The array of <see cref="NativeIoSlice" />.</param>
+        /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The sender's socket address.</param>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is
-        ///     <see langword="false" />.
+        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [SkipLocalsInit]
         public static IoResult ReceiveFromVectored(this NativeSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
@@ -675,7 +638,7 @@ namespace NativeSockets
             }
 
             if (socket.IsIpv4 && result.SocketError == SocketError.Success)
-                SpanHelpers.Set(ref Unsafe.Add(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), 16), 0, 12);
+                UnsafeUtilities.Set(ref Unsafe.AddByteOffset(ref Unsafe.As<NativeSocketAddress, byte>(ref socketAddress), Isize.FromI32Unchecked(16)), U8.FromI32Unchecked(0), Usize.FromI32Unchecked(12));
 
             return result;
         }

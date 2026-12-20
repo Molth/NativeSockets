@@ -80,26 +80,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The level and name values are mapped to their native
-        ///                 platform equivalents by the underlying socket layer.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The value bytes are passed through unmodified; the platform interprets the
-        ///                 buffer according to the mapped option.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
-        ///                 level and name is guaranteed.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         public delegate* managed<nint, SocketOptionLevel, SocketOptionName, void*, int, SocketError> SetOption;
 
@@ -108,26 +89,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
-        ///     <list type="bullet">
-        ///         <item>
-        ///             <description>
-        ///                 The level and name values are mapped to their native
-        ///                 platform equivalents by the underlying socket layer.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 The value buffer is passed through unmodified; the platform populates the
-        ///                 buffer according to the mapped option.
-        ///             </description>
-        ///         </item>
-        ///         <item>
-        ///             <description>
-        ///                 Behavior is not guaranteed to be consistent across platforms; only the mapping of
-        ///                 level and name is guaranteed.
-        ///             </description>
-        ///         </item>
-        ///     </list>
+        ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         public delegate* managed<nint, SocketOptionLevel, SocketOptionName, void*, int*, SocketError> GetOption;
 
@@ -176,110 +138,129 @@ namespace NativeSockets
         /// <summary>
         ///     Sends data on a connected socket.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, IoResult> Send;
 
         /// <summary>
         ///     Sends data to an Ipv4 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, sockaddr_in4*, IoResult> SendToIpv4;
 
         /// <summary>
         ///     Sends data to an Ipv6 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, sockaddr_in6*, IoResult> SendToIpv6;
 
         /// <summary>
         ///     Receives data on a connected socket.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, IoResult> Receive;
 
         /// <summary>
-        ///     Receives data from an Ipv4 socket address, filling the provided socket address.
+        ///     Receives data and the sender's Ipv4 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, sockaddr_in4*, IoResult> ReceiveFromIpv4;
 
         /// <summary>
-        ///     Receives data from an Ipv6 socket address, filling the provided socket address.
+        ///     Receives data and the sender's Ipv6 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, void*, int, SocketFlags, sockaddr_in6*, IoResult> ReceiveFromIpv6;
 
         /// <summary>
         ///     Sends data from multiple buffers on a connected socket.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, NativeIoSlice*, int, SocketFlags, IoResult> SendVectored;
 
         /// <summary>
         ///     Sends data from multiple buffers to an Ipv4 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, NativeIoSlice*, int, SocketFlags, sockaddr_in4*, IoResult> SendToVectoredIpv4;
 
         /// <summary>
         ///     Sends data from multiple buffers to an Ipv6 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
-        ///     Only the following flag value is honored: <see cref="SocketFlags.DontRoute" />.
-        ///     Any other flags are silently ignored.
+        ///     Only the following flag value is honored:
+        ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         public delegate* managed<nint, NativeIoSlice*, int, SocketFlags, sockaddr_in6*, IoResult> SendToVectoredIpv6;
 
         /// <summary>
         ///     Receives data into multiple buffers on a connected socket.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -287,22 +268,23 @@ namespace NativeSockets
         public delegate* managed<nint, NativeIoSlice*, int, SocketFlags, IoResult> ReceiveVectored;
 
         /// <summary>
-        ///     Receives data into multiple buffers from an Ipv4 socket address.
+        ///     Receives data into multiple buffers and obtains the sender's Ipv4 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
@@ -310,22 +292,23 @@ namespace NativeSockets
         public delegate* managed<nint, NativeIoSlice*, int, SocketFlags, sockaddr_in4*, IoResult> ReceiveFromVectoredIpv4;
 
         /// <summary>
-        ///     Receives data into multiple buffers from an Ipv6 socket address.
+        ///     Receives data into multiple buffers and obtains the sender's Ipv6 socket address.
         /// </summary>
-        /// <returns>An <see cref="IoResult" /> containing the number of bytes transferred and the socket error.</returns>
+        /// <returns>
+        ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
+        /// </returns>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 Only the following flag value is honored: <see cref="SocketFlags.Peek" />.
-        ///                 Any other flags are silently ignored.
+        ///                 Only the following flag value is honored:
+        ///                 <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
-        ///                 <see cref="SocketError.MessageSize" />,
-        ///                 even if the underlying operation succeeded.
+        ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///     </list>
