@@ -13,13 +13,20 @@ namespace NativeSockets
     internal static class BinaryPrimitivesHelpers
     {
         /// <summary>
-        ///     Write a <see cref="UInt16" /> into a span of bytes, as big endian.
+        ///     Writes a <see cref="UInt16" /> to the beginning of the span in big-endian order.
         /// </summary>
-        /// <param name="destination">The span of bytes where the value is to be written.</param>
-        /// <param name="value">The value to write into the span of bytes.</param>
-        /// <remarks>Writes exactly 2 bytes to the beginning of the span.</remarks>
+        /// <param name="destination">
+        ///     The byte span to write to.
+        ///     It must contain at least 2 bytes.
+        /// </param>
+        /// <param name="value">The value to write.</param>
+        /// <remarks>
+        ///     The bytes are written as big-endian on every platform, and the write does not require
+        ///     alignment. The length of <paramref name="destination" /> is not validated; if the span is shorter
+        ///     than 2 bytes, the write extends past the span, which is undefined behavior and may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void WriteUInt16BigEndian(Span<byte> destination, ushort value)
+        public static void WriteU16Be(Span<byte> destination, ushort value)
         {
             if (BitConverter.IsLittleEndian)
                 value = BinaryPrimitives.ReverseEndianness(value);
@@ -28,13 +35,20 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Write a <see cref="UInt32" /> into a span of bytes, as big endian.
+        ///     Writes a <see cref="UInt32" /> to the beginning of the span in big-endian order.
         /// </summary>
-        /// <param name="destination">The span of bytes where the value is to be written.</param>
-        /// <param name="value">The value to write into the span of bytes.</param>
-        /// <remarks>Writes exactly 4 bytes to the beginning of the span.</remarks>
+        /// <param name="destination">
+        ///     The byte span to write to.
+        ///     It must contain at least 4 bytes.
+        /// </param>
+        /// <param name="value">The value to write.</param>
+        /// <remarks>
+        ///     The bytes are written as big-endian on every platform, and the write does not require
+        ///     alignment. The length of <paramref name="destination" /> is not validated; if the span is shorter
+        ///     than 4 bytes, the write extends past the span, which is undefined behavior and may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void WriteUInt32BigEndian(Span<byte> destination, uint value)
+        public static void WriteU32Be(Span<byte> destination, uint value)
         {
             if (BitConverter.IsLittleEndian)
                 value = BinaryPrimitives.ReverseEndianness(value);
@@ -43,12 +57,20 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Reads a <see cref="UInt16" /> from the given location, as big endian.
+        ///     Reads a <see cref="UInt16" /> from the beginning of the span in big-endian order.
         /// </summary>
-        /// <param name="source">The read-only span to read. It must contain at least 2 bytes.</param>
+        /// <param name="source">
+        ///     The byte span to read from.
+        ///     It must contain at least 2 bytes.
+        /// </param>
         /// <returns>The value read in big-endian order.</returns>
+        /// <remarks>
+        ///     The bytes are interpreted as big-endian on every platform, and the read does not require
+        ///     alignment. The length of <paramref name="source" /> is not validated; if the span is shorter
+        ///     than 2 bytes, the read extends past the span, which is undefined behavior and may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ushort ReadUInt16BigEndian(ReadOnlySpan<byte> source)
+        public static ushort ReadU16Be(ReadOnlySpan<byte> source)
         {
             var result = Unsafe.ReadUnaligned<ushort>(ref MemoryMarshal.GetReference(source));
             if (BitConverter.IsLittleEndian)
@@ -58,12 +80,20 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Reads a <see cref="Int32" /> from the given location, as big endian.
+        ///     Reads an <see cref="Int32" /> from the beginning of the span in big-endian order.
         /// </summary>
-        /// <param name="source">The read-only span to read. It must contain at least 4 bytes.</param>
+        /// <param name="source">
+        ///     The byte span to read from.
+        ///     It must contain at least 4 bytes.
+        /// </param>
         /// <returns>The value read in big-endian order.</returns>
+        /// <remarks>
+        ///     The bytes are interpreted as big-endian on every platform, and the read does not require
+        ///     alignment. The length of <paramref name="source" /> is not validated; if the span is shorter
+        ///     than 4 bytes, the read extends past the span, which is undefined behavior and may fault.
+        /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static int ReadInt32BigEndian(ReadOnlySpan<byte> source)
+        public static int ReadI32Be(ReadOnlySpan<byte> source)
         {
             var result = Unsafe.ReadUnaligned<int>(ref MemoryMarshal.GetReference(source));
             if (BitConverter.IsLittleEndian)
@@ -91,7 +121,7 @@ namespace NativeSockets
         ///     undefined behavior and may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint ReadU32LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU32LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+        public static uint ReadU32Le(ReadOnlySpan<byte> source, int start) => ReadU32Le(ref MemoryMarshal.GetReference(source.Slice(start)));
 
         /// <summary>
         ///     Reads a <see cref="UInt64" /> from the specified byte offset in little-endian order.
@@ -112,7 +142,7 @@ namespace NativeSockets
         ///     undefined behavior and may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong ReadU64LittleEndian(ReadOnlySpan<byte> source, int start) => ReadU64LittleEndian(ref MemoryMarshal.GetReference(source.Slice(start)));
+        public static ulong ReadU64Le(ReadOnlySpan<byte> source, int start) => ReadU64Le(ref MemoryMarshal.GetReference(source.Slice(start)));
 
         /// <summary>
         ///     Reads an unaligned <see cref="UInt32" /> in little-endian order.
@@ -124,7 +154,7 @@ namespace NativeSockets
         ///     least 4 readable bytes are available. Otherwise, the result is undefined and the read may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static uint ReadU32LittleEndian(ref byte source)
+        public static uint ReadU32Le(ref byte source)
         {
             var result = Unsafe.ReadUnaligned<uint>(ref source);
             if (BitConverter.IsLittleEndian)
@@ -143,7 +173,7 @@ namespace NativeSockets
         ///     least 8 readable bytes are available. Otherwise, the result is undefined and the read may fault.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static ulong ReadU64LittleEndian(ref byte source)
+        public static ulong ReadU64Le(ref byte source)
         {
             var result = Unsafe.ReadUnaligned<ulong>(ref source);
             if (BitConverter.IsLittleEndian)

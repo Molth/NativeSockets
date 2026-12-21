@@ -64,7 +64,7 @@ namespace NativeSockets
             if (ipv4Addr == I64.FromI32Unchecked(-1) || end != ipv4AddrText.Length)
                 return false;
 
-            BinaryPrimitivesHelpers.WriteUInt32BigEndian(destination, U32.FromI64Unchecked(ipv4Addr));
+            BinaryPrimitivesHelpers.WriteU32Be(destination, U32.FromI64Unchecked(ipv4Addr));
             return true;
         }
 
@@ -131,7 +131,7 @@ namespace NativeSockets
             ParseIpv6(ipv6AddrText, numbers);
 
             for (var i = 0; i < 8; i = i.WrappingAdd(1))
-                BinaryPrimitivesHelpers.WriteUInt16BigEndian(destination.Slice(i.WrappingMul(2)), numbers[i]);
+                BinaryPrimitivesHelpers.WriteU16Be(destination.Slice(i.WrappingMul(2)), numbers[i]);
 
             return true;
         }
@@ -242,7 +242,7 @@ namespace NativeSockets
         {
             Span<ushort> numbers = stackalloc ushort[8];
             for (var i = 0; i < 8; i = i.WrappingAdd(1))
-                numbers[i] = BinaryPrimitivesHelpers.ReadUInt16BigEndian(ipv6Addr.Slice(i.WrappingMul(2)));
+                numbers[i] = BinaryPrimitivesHelpers.ReadU16Be(ipv6Addr.Slice(i.WrappingMul(2)));
 
             var length = 0;
             if (ShouldHaveIpv4Embedded(numbers))
@@ -776,7 +776,7 @@ namespace NativeSockets
                 ni = ni.WrappingAdd(1);
             }
 
-            return BinaryPrimitivesHelpers.ReadInt32BigEndian(numbers);
+            return BinaryPrimitivesHelpers.ReadI32Be(numbers);
         }
 
         /// <summary>

@@ -116,22 +116,6 @@ namespace NativeSockets
             => Usize.FromI32Unchecked(Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>()));
 
         /// <summary>
-        ///     Determines whether the specified unmanaged type <typeparamref name="T" /> is
-        ///     naturally aligned, meaning its size is a multiple of its alignment requirement.
-        /// </summary>
-        /// <typeparam name="T">The unmanaged type to check for alignment.</typeparam>
-        /// <returns>
-        ///     <see langword="true" /> if the size of <typeparamref name="T" /> is
-        ///     a multiple of its alignment; otherwise, <see langword="false" />.
-        /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsAligned<T>() where T : unmanaged
-#if NET9_0_OR_GREATER
-            , allows ref struct
-#endif
-            => (Usize.FromI32Unchecked(Unsafe.SizeOf<T>()) & AlignOf<T>().WrappingSub(Usize.FromI32Unchecked(1))) == Usize.FromI32Unchecked(0);
-
-        /// <summary>
         ///     Helper structure for calculating type alignment.
         /// </summary>
         /// <typeparam name="T">The unmanaged type being measured.</typeparam>

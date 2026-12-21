@@ -11,7 +11,7 @@ namespace NativeSockets
     internal static class UnixNativeLib
     {
         /// <summary>
-        ///     Get the last platform invoke error on the current thread.
+        ///     Gets the last platform invoke error on the current thread.
         /// </summary>
         /// <returns>The last platform invoke error.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
