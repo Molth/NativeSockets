@@ -58,7 +58,7 @@ namespace NativeSockets
 
             var __interfaceLuid_native = 0UL;
 
-            using (var __buffers_native = NativeScopedArray<char>.CreateOrFrom(stackalloc char[256], charCount))
+            using (var __buffers_native = NativeScratchBuffer<char>.CreateOrFrom(stackalloc char[256], charCount))
             {
                 var buffer = __buffers_native.AsSpan();
                 interfaceName.CopyTo(buffer);

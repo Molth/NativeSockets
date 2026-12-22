@@ -11,7 +11,7 @@ namespace NativeSockets
     /// </summary>
     /// <typeparam name="T">The unmanaged element type.</typeparam>
     [StructLayout(LayoutKind.Sequential)]
-    internal readonly unsafe struct NativeScopedArray<T> : IIsCreated, IDisposable, IEquatable<NativeScopedArray<T>> where T : unmanaged
+    internal readonly unsafe struct NativeScratchBuffer<T> : IIsCreated, IDisposable, IEquatable<NativeScratchBuffer<T>> where T : unmanaged
     {
         /// <summary>
         ///     A pointer to the underlying buffer.
@@ -37,7 +37,7 @@ namespace NativeSockets
         /// <param name="allocated">
         ///     <see langword="true" /> if this instance allocated the buffer; otherwise, <see langword="false" />.
         /// </param>
-        private NativeScopedArray(T* buffer, int length, bool allocated)
+        private NativeScratchBuffer(T* buffer, int length, bool allocated)
         {
             _buffer = buffer;
             _length = length;
@@ -56,12 +56,12 @@ namespace NativeSockets
         /// <returns>A scoped array using the supplied storage or newly allocated storage.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="length" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScopedArray<T> CreateOrFrom([MustBePinned] Span<T> buffer, int length)
+        public static NativeScratchBuffer<T> CreateOrFrom([MustBePinned] Span<T> buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             var shouldAllocate = buffer.Length < length;
             var ptr = !shouldAllocate ? UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)) : NativeMemoryAllocator.AlignedAlloc<T>(Usize.FromI32Unchecked(length));
-            return new NativeScopedArray<T>(ptr, length, shouldAllocate);
+            return new NativeScratchBuffer<T>(ptr, length, shouldAllocate);
         }
 
         /// <summary>
@@ -101,7 +101,7 @@ namespace NativeSockets
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public bool Equals(NativeScopedArray<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
+        public bool Equals(NativeScratchBuffer<T> other) => NativeBitwise.Equals(ref Unsafe.AsRef(in this), ref other);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.
@@ -111,7 +111,7 @@ namespace NativeSockets
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public override bool Equals(object? obj) => obj is NativeScopedArray<T> other && other.Equals(this);
+        public override bool Equals(object? obj) => obj is NativeScratchBuffer<T> other && other.Equals(this);
 
         /// <summary>
         ///     Returns the hash code for this instance.
@@ -128,7 +128,7 @@ namespace NativeSockets
         ///     <see langword="true" /> if this instance is equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public static bool operator ==(NativeScopedArray<T> left, NativeScopedArray<T> right) => left.Equals(right);
+        public static bool operator ==(NativeScratchBuffer<T> left, NativeScratchBuffer<T> right) => left.Equals(right);
 
         /// <summary>
         ///     Indicates whether the current object is not equal to another object.
@@ -139,6 +139,6 @@ namespace NativeSockets
         ///     <see langword="true" /> if this instance is not equal to
         ///     the other object; otherwise, <see langword="false" />.
         /// </returns>
-        public static bool operator !=(NativeScopedArray<T> left, NativeScopedArray<T> right) => !left.Equals(right);
+        public static bool operator !=(NativeScratchBuffer<T> left, NativeScratchBuffer<T> right) => !left.Equals(right);
     }
 }

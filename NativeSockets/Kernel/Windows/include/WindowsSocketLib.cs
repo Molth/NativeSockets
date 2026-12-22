@@ -490,16 +490,16 @@ namespace NativeSockets
         public static bool FD_ISSET(nint socket, nint* fileDescriptorSet) => I32.FromIsizeUnchecked(Unsafe.AsRef<nint>(fileDescriptorSet)) != 0 && Unsafe.Add(ref Unsafe.AsRef<nint>(fileDescriptorSet), Isize.FromI32Unchecked(1)) == socket;
 
         /// <summary>
-        ///     Builds a <see cref="NativeScopedArray{WSABuffer}" /> from an array of <see cref="NativeIoSlice" />.
+        ///     Builds a <see cref="NativeScratchBuffer{T}" /> from an array of <see cref="NativeIoSlice" />.
         /// </summary>
         /// <param name="buffer">A span that can be used for temporary storage (e.g., stackalloc).</param>
         /// <param name="buffers">Pointer to an array of <see cref="NativeIoSlice" />.</param>
         /// <param name="bufferCount">The number of buffer descriptors.</param>
-        /// <returns>A <see cref="NativeScopedArray{WSABuffer}" /> that wraps the converted buffers.</returns>
+        /// <returns>A <see cref="NativeScratchBuffer{T}" /> that wraps the converted buffers.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScopedArray<WSABuffer> Build([MustBePinned] Span<WSABuffer> buffer, NativeIoSlice* buffers, int bufferCount)
+        public static NativeScratchBuffer<WSABuffer> Build([MustBePinned] Span<WSABuffer> buffer, NativeIoSlice* buffers, int bufferCount)
         {
-            var __buffers_native = NativeScopedArray<WSABuffer>.CreateOrFrom(buffer, bufferCount);
+            var __buffers_native = NativeScratchBuffer<WSABuffer>.CreateOrFrom(buffer, bufferCount);
             var span = __buffers_native.AsSpan();
             for (var i = 0; i < bufferCount; i = i.WrappingAdd(1))
                 span[i] = WSABuffer.From(Usize.FromI32Unchecked(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Length), Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Buffer);

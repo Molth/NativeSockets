@@ -38,7 +38,7 @@ namespace NativeSockets
 
             uint __interfaceIndex_native;
 
-            using (var __buffers_native = NativeScopedArray<byte>.CreateOrFrom(stackalloc byte[512], byteCount))
+            using (var __buffers_native = NativeScratchBuffer<byte>.CreateOrFrom(stackalloc byte[512], byteCount))
             {
                 var buffer = __buffers_native.AsSpan();
                 Encoding.UTF8.GetBytes(interfaceName, buffer);
