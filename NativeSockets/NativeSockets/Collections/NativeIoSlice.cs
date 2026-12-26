@@ -62,7 +62,7 @@ namespace NativeSockets
         public static NativeIoSlice Create(int length, bool zeroed)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            void* buffer = zeroed ? NativeMemoryAllocator.AlignedAllocZeroed<byte>(Usize.FromI32Unchecked(length)) : NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(length));
+            var buffer = zeroed ? NativeMemoryAllocator.AlignedAllocZeroed<byte>(Usize.FromI32Unchecked(length)) : NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(length));
             return new NativeIoSlice(buffer, length);
         }
 
@@ -85,6 +85,20 @@ namespace NativeSockets
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
             return new NativeIoSlice(buffer, length);
         }
+
+        /// <summary>
+        ///     Creates a slice that wraps an existing native memory buffer.
+        /// </summary>
+        /// <param name="buffer">The native buffer to wrap.</param>
+        /// <returns>
+        ///     A slice that wraps <paramref name="buffer" />.
+        /// </returns>
+        /// <remarks>
+        ///     The returned slice owns <paramref name="buffer" />: disposing it releases
+        ///     the buffer, which must therefore come from a compatible aligned allocation.
+        /// </remarks>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeIoSlice From([MustBePinned] Span<byte> buffer) => From(Unsafe.AsPointer(ref MemoryMarshal.GetReference(buffer)), buffer.Length);
 
         /// <summary>
         ///     Gets a value that indicates whether this has been allocated or initialized.

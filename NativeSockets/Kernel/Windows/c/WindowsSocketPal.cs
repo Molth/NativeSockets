@@ -622,7 +622,7 @@ namespace NativeSockets
             Unsafe.SkipInit(out int bytesTransferred);
             SocketError error;
 
-            using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
             {
                 error = __WSASend(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, socketFlags, null, Isize.FromI32Unchecked(0));
             }
@@ -654,7 +654,7 @@ namespace NativeSockets
                 Unsafe.SkipInit(out int bytesTransferred);
                 SocketError error;
 
-                using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
                 {
                     error = __WSASendTo(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, socketFlags, socketAddress, Unsafe.SizeOf<sockaddr_in4>(), null, Isize.FromI32Unchecked(0));
                 }
@@ -689,7 +689,7 @@ namespace NativeSockets
                 Unsafe.SkipInit(out int bytesTransferred);
                 SocketError error;
 
-                using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
                 {
                     error = __WSASendTo(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, socketFlags, socketAddress, Unsafe.SizeOf<sockaddr_in6>(), null, Isize.FromI32Unchecked(0));
                 }
@@ -733,7 +733,7 @@ namespace NativeSockets
             Unsafe.SkipInit(out int bytesTransferred);
             SocketError error;
 
-            using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
             {
                 error = __WSARecv(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, &socketFlags, null, Isize.FromI32Unchecked(0));
             }
@@ -786,7 +786,7 @@ namespace NativeSockets
             Unsafe.SkipInit(out sockaddr_in4 storage);
             var socketAddressSize = Unsafe.SizeOf<sockaddr_in4>();
 
-            using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
             {
                 error = __WSARecvFrom(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, &socketFlags, &storage, &socketAddressSize, null, Isize.FromI32Unchecked(0));
             }
@@ -842,7 +842,7 @@ namespace NativeSockets
             Unsafe.SkipInit(out sockaddr_in6 storage);
             var socketAddressSize = Unsafe.SizeOf<sockaddr_in6>();
 
-            using (var __buffers_native = Build(stackalloc WSABuffer[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<WSABuffer>.From(stackalloc WSABuffer[bufferCount]) : NativeScratchBuffer<WSABuffer>.Create(bufferCount), buffers))
             {
                 error = __WSARecvFrom(socket, __buffers_native.Buffer, bufferCount, &bytesTransferred, &socketFlags, &storage, &socketAddressSize, null, Isize.FromI32Unchecked(0));
             }

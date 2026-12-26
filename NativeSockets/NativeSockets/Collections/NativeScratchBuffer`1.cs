@@ -45,23 +45,32 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Creates a scoped array with the specified number of elements.
+        ///     Creates a scoped array that references the specified span.
         /// </summary>
-        /// <param name="buffer">
-        ///     An optional pre-allocated span that can be used as storage. If the span is shorter
-        ///     than <paramref name="length" />, the instance will allocate its own memory. If
-        ///     the span is long enough, it will be used directly without additional allocation.
-        /// </param>
-        /// <param name="length">The number of elements in the scoped array.</param>
-        /// <returns>A scoped array using the supplied storage or newly allocated storage.</returns>
+        /// <param name="buffer">The span to wrap.</param>
+        /// <returns>
+        ///     A scoped array that references the memory of <paramref name="buffer" /> without taking ownership.
+        /// </returns>
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static NativeScratchBuffer<T> From([MustBePinned] Span<T> buffer)
+        {
+            var ptr = UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer));
+            return new NativeScratchBuffer<T>(ptr, buffer.Length, false);
+        }
+
+        /// <summary>
+        ///     Creates a scoped array with the specified number of elements, using the natural
+        ///     alignment of <typeparamref name="T" /> and without zero-initializing the allocated memory.
+        /// </summary>
+        /// <param name="length">The number of elements to allocate.</param>
+        /// <returns>A newly allocated scoped array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="length" /> is negative.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScratchBuffer<T> CreateOrFrom([MustBePinned] Span<T> buffer, int length)
+        public static NativeScratchBuffer<T> Create(int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            var shouldAllocate = buffer.Length < length;
-            var ptr = !shouldAllocate ? UnsafeHelpers.AsPointer(ref MemoryMarshal.GetReference(buffer)) : NativeMemoryAllocator.AlignedAlloc<T>(Usize.FromI32Unchecked(length));
-            return new NativeScratchBuffer<T>(ptr, length, shouldAllocate);
+            var ptr = NativeMemoryAllocator.AlignedAlloc<T>(Usize.FromI32Unchecked(length));
+            return new NativeScratchBuffer<T>(ptr, length, true);
         }
 
         /// <summary>

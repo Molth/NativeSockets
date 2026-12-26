@@ -94,7 +94,7 @@ namespace NativeSockets
         ///     The name of the parameter, or <see langword="null" /> if
         ///     <paramref name="argument" /> has no corresponding name.
         /// </returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static string? GetArgumentName(ExceptionArgument argument) => argument switch
         {
             ExceptionArgument.alignment => "alignment",

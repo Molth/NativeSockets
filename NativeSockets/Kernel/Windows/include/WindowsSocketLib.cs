@@ -1,5 +1,4 @@
-﻿using System;
-using System.Net.Sockets;
+﻿using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -490,21 +489,21 @@ namespace NativeSockets
         public static bool FD_ISSET(nint socket, nint* fileDescriptorSet) => I32.FromIsizeUnchecked(Unsafe.AsRef<nint>(fileDescriptorSet)) != 0 && Unsafe.Add(ref Unsafe.AsRef<nint>(fileDescriptorSet), Isize.FromI32Unchecked(1)) == socket;
 
         /// <summary>
-        ///     Builds a <see cref="NativeScratchBuffer{T}" /> from an array of <see cref="NativeIoSlice" />.
+        ///     Converts an array of <see cref="NativeIoSlice" /> into native buffer descriptors.
         /// </summary>
-        /// <param name="buffer">A span that can be used for temporary storage (e.g., stackalloc).</param>
+        /// <param name="buffer">
+        ///     The buffer to receive the converted descriptors, with one element for each source descriptor.
+        /// </param>
         /// <param name="buffers">Pointer to an array of <see cref="NativeIoSlice" />.</param>
-        /// <param name="bufferCount">The number of buffer descriptors.</param>
-        /// <returns>A <see cref="NativeScratchBuffer{T}" /> that wraps the converted buffers.</returns>
+        /// <returns>The supplied buffer containing the converted descriptors.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScratchBuffer<WSABuffer> Build([MustBePinned] Span<WSABuffer> buffer, NativeIoSlice* buffers, int bufferCount)
+        public static NativeScratchBuffer<WSABuffer> Build(NativeScratchBuffer<WSABuffer> buffer, NativeIoSlice* buffers)
         {
-            var __buffers_native = NativeScratchBuffer<WSABuffer>.CreateOrFrom(buffer, bufferCount);
-            var span = __buffers_native.AsSpan();
-            for (var i = 0; i < bufferCount; i = i.WrappingAdd(1))
+            var span = buffer.AsSpan();
+            for (var i = 0; i < span.Length; i = i.WrappingAdd(1))
                 span[i] = WSABuffer.From(Usize.FromI32Unchecked(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Length), Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Buffer);
 
-            return __buffers_native;
+            return buffer;
         }
     }
 }

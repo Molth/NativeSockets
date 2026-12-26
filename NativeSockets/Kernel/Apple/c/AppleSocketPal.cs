@@ -613,7 +613,7 @@ namespace NativeSockets
 
             int num;
 
-            using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
             {
                 msg.msg_iov = __buffers_native.Buffer;
                 num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
@@ -650,7 +650,7 @@ namespace NativeSockets
 
                 int num;
 
-                using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
                 {
                     msg.msg_iov = __buffers_native.Buffer;
                     num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
@@ -690,7 +690,7 @@ namespace NativeSockets
 
                 int num;
 
-                using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
                 {
                     msg.msg_iov = __buffers_native.Buffer;
                     num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
@@ -737,7 +737,7 @@ namespace NativeSockets
 
             int num;
 
-            using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
             {
                 msg.msg_iov = __buffers_native.Buffer;
                 num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
@@ -794,7 +794,7 @@ namespace NativeSockets
 
             int num;
 
-            using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
             {
                 msg.msg_iov = __buffers_native.Buffer;
                 num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
@@ -854,7 +854,7 @@ namespace NativeSockets
 
             int num;
 
-            using (var __buffers_native = Build(stackalloc iovec[WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS], buffers, bufferCount))
+            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
             {
                 msg.msg_iov = __buffers_native.Buffer;
                 num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));

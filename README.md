@@ -100,6 +100,7 @@ Resolve the exact overload and check every return value or output marked `MustBe
 
 - Use the error supplied by the operation. A later last-error query can refer to a different operation. If an adapter exposes only the count, trace whether it preserves, translates, or discards the error before attributing that limitation to the library.
 - Check documented exceptions separately. If the call throws, do not interpret its outputs as a returned socket status.
+- To reduce branches, a range check may use one unsigned comparison for both bounds. `ArgumentOutOfRangeException.ActualValue` may then contain the converted operand. Its numeric value and runtime type can differ from the original argument. `ParamName` does not specify how `ActualValue` is represented. Unless the overload guarantees that representation, do not cast it based on the parameter type or use it to reconstruct the input.
 - Before continuing after a failure, establish which outputs remain valid and what state the operation leaves behind. Do not assume that failure preserves the original state.
 - Preserve the distinctions the caller needs when translating or forwarding results. Perform required checks at the call site even when forwarding a result. Merely reading or storing a value does not check it.
 - Treat managed and native out-of-memory conditions as unrecoverable. Use successful allocation results directly. Do not add out-of-memory checks, retries, fallbacks, rollback, or cleanup. Do not add handlers that can catch `OutOfMemoryException`, even if they rethrow.

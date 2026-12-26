@@ -1,5 +1,4 @@
-﻿using System;
-using System.Runtime.CompilerServices;
+﻿using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static NativeSockets.UnixNativeLibName;
 
@@ -171,21 +170,21 @@ namespace NativeSockets
         public static extern nint _recvmsg(int __socketHandle_native, void* __msg_native, int __socketFlags_native);
 
         /// <summary>
-        ///     Builds a <see cref="NativeScratchBuffer{T}" /> from an array of <see cref="NativeIoSlice" />.
+        ///     Converts an array of <see cref="NativeIoSlice" /> into native buffer descriptors.
         /// </summary>
-        /// <param name="buffer">A span that can be used for temporary storage (e.g., stackalloc).</param>
+        /// <param name="buffer">
+        ///     The buffer to receive the converted descriptors, with one element for each source descriptor.
+        /// </param>
         /// <param name="buffers">Pointer to an array of <see cref="NativeIoSlice" />.</param>
-        /// <param name="bufferCount">The number of buffer descriptors.</param>
-        /// <returns>A <see cref="NativeScratchBuffer{T}" /> that wraps the converted buffers.</returns>
+        /// <returns>The supplied buffer containing the converted descriptors.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScratchBuffer<iovec> Build([MustBePinned] Span<iovec> buffer, NativeIoSlice* buffers, int bufferCount)
+        public static NativeScratchBuffer<iovec> Build(NativeScratchBuffer<iovec> buffer, NativeIoSlice* buffers)
         {
-            var __buffers_native = NativeScratchBuffer<iovec>.CreateOrFrom(buffer, bufferCount);
-            var span = __buffers_native.AsSpan();
-            for (var i = 0; i < bufferCount; i = i.WrappingAdd(1))
+            var span = buffer.AsSpan();
+            for (var i = 0; i < span.Length; i = i.WrappingAdd(1))
                 span[i] = iovec.From(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Buffer, Usize.FromI32Unchecked(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Length));
 
-            return __buffers_native;
+            return buffer;
         }
     }
 }
