@@ -112,7 +112,7 @@ namespace NativeSockets
         /// <summary>
         ///     Closes a virtual socket.
         /// </summary>
-        /// <param name="socket">The virtual socket to close.</param>
+        /// <param name="socket">The virtual socket.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,

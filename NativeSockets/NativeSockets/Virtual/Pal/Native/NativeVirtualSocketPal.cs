@@ -26,6 +26,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Create(bool ipv6, out VirtualSocket socket)
         {
             var addressFamily = ipv6 ? AddressFamily.InterNetworkV6 : AddressFamily.InterNetwork;
@@ -58,6 +59,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Close(VirtualSocket socket)
         {
             var error = NativeSocket.Close(socket.AsNativeSocket());
@@ -81,6 +83,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetDualMode(VirtualSocket socket, bool dualMode) => socket.AsNativeSocket().SetDualMode(dualMode);
 
         /// <summary>
@@ -92,6 +95,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetReuseAddress(VirtualSocket socket, bool reuseAddress) => socket.AsNativeSocket().SetReuseAddress(reuseAddress);
 
         /// <summary>
@@ -103,6 +107,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetDontFragment(VirtualSocket socket, bool dontFragment) => socket.AsNativeSocket().SetDontFragment(dontFragment);
 
         /// <summary>
@@ -114,6 +119,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetDontRoute(VirtualSocket socket, bool dontRoute) => socket.AsNativeSocket().SetDontRoute(dontRoute);
 
         /// <summary>
@@ -125,6 +131,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetEnableBroadcast(VirtualSocket socket, bool enableBroadcast) => socket.AsNativeSocket().SetEnableBroadcast(enableBroadcast);
 
         /// <summary>
@@ -136,6 +143,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetTtl(VirtualSocket socket, int ttl) => socket.AsNativeSocket().SetTtl(ttl);
 
         /// <summary>
@@ -147,6 +155,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetSendBufferSize(VirtualSocket socket, int sendBufferSize) => socket.AsNativeSocket().SetSendBufferSize(sendBufferSize);
 
         /// <summary>
@@ -158,6 +167,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetReceiveBufferSize(VirtualSocket socket, int receiveBufferSize) => socket.AsNativeSocket().SetReceiveBufferSize(receiveBufferSize);
 
         /// <summary>
@@ -169,6 +179,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetSendTimeout(VirtualSocket socket, int milliseconds) => socket.AsNativeSocket().SetSendTimeout(milliseconds);
 
         /// <summary>
@@ -180,6 +191,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetReceiveTimeout(VirtualSocket socket, int milliseconds) => socket.AsNativeSocket().SetReceiveTimeout(milliseconds);
 
         /// <summary>
@@ -191,6 +203,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Bind(VirtualSocket socket, NativeSocketAddress socketAddress) => socket.AsNativeSocket().Bind(socketAddress);
 
         /// <summary>
@@ -202,6 +215,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Connect(VirtualSocket socket, NativeSocketAddress socketAddress) => socket.AsNativeSocket().Connect(socketAddress);
 
         /// <summary>
@@ -215,6 +229,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value) => socket.AsNativeSocket().SetOption(level, name, value);
 
         /// <summary>
@@ -228,6 +243,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError GetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value) => socket.AsNativeSocket().GetOption(level, name, ref value);
 
         /// <summary>
@@ -241,6 +257,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetRawOption(VirtualSocket socket, int level, int name, ReadOnlySpan<byte> value) => socket.AsNativeSocket().SetRawOption(level, name, value);
 
         /// <summary>
@@ -254,6 +271,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError GetRawOption(VirtualSocket socket, int level, int name, ref Span<byte> value) => socket.AsNativeSocket().GetRawOption(level, name, ref value);
 
         /// <summary>
@@ -265,6 +283,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError SetBlocking(VirtualSocket socket, bool blocking) => socket.AsNativeSocket().SetBlocking(blocking);
 
         /// <summary>
@@ -284,6 +303,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Poll(VirtualSocket socket, int microseconds, SelectMode mode, out bool status) => socket.AsNativeSocket().Poll(microseconds, mode, out status);
 
         /// <summary>
@@ -303,6 +323,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError PollFlags(VirtualSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => socket.AsNativeSocket().PollFlags(microseconds, inFlags, out outFlags);
 
         /// <summary>
@@ -314,6 +335,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError GetName(VirtualSocket socket, out NativeSocketAddress socketAddress) => socket.AsNativeSocket().GetName(out socketAddress);
 
         /// <summary>
@@ -332,6 +354,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult Send(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags) => socket.AsNativeSocket().Send(buffer, socketFlags);
 
         /// <summary>
@@ -351,6 +374,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult SendTo(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => socket.AsNativeSocket().SendTo(buffer, socketFlags, socketAddress);
 
         /// <summary>
@@ -369,6 +393,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => socket.AsNativeSocket().Receive(buffer, socketFlags);
 
         /// <summary>
@@ -388,6 +413,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult ReceiveFrom(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => socket.AsNativeSocket().ReceiveFrom(buffer, socketFlags, out socketAddress);
 
         /// <summary>
@@ -406,6 +432,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult SendVectored(VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags) => socket.AsNativeSocket().SendVectored(buffers, socketFlags);
 
         /// <summary>
@@ -425,6 +452,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult SendToVectored(VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => socket.AsNativeSocket().SendToVectored(buffers, socketFlags, socketAddress);
 
         /// <summary>
@@ -455,6 +483,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult ReceiveVectored(VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags) => socket.AsNativeSocket().ReceiveVectored(buffers, socketFlags);
 
         /// <summary>
@@ -486,6 +515,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
+        [return: MustBeUsed]
         public static IoResult ReceiveFromVectored(VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => socket.AsNativeSocket().ReceiveFromVectored(buffers, socketFlags, out socketAddress);
 
         /// <summary>

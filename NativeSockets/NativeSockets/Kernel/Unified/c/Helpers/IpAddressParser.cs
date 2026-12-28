@@ -207,7 +207,7 @@ namespace NativeSockets
         ///     is <c>"255.255.255.255"</c>). Each octet is written without leading zeroes.
         /// </param>
         /// <returns>The number of characters written to <paramref name="destination" />.</returns>
-        private static int FormatIpv4(ReadOnlySpan<byte> ipv4Addr, Span<char> destination)
+        private static int FormatIpv4([MustNotSelfAlias] ReadOnlySpan<byte> ipv4Addr, Span<char> destination)
         {
             var length = 0;
 
@@ -238,7 +238,7 @@ namespace NativeSockets
         /// </param>
         /// <returns>The number of characters written to <paramref name="destination" />.</returns>
         [SkipLocalsInit]
-        private static int FormatIpv6(ReadOnlySpan<byte> ipv6Addr, Span<char> destination)
+        private static int FormatIpv6([MustNotSelfAlias] ReadOnlySpan<byte> ipv6Addr, Span<char> destination)
         {
             Span<ushort> numbers = stackalloc ushort[8];
             for (var i = 0; i < 8; i = i.WrappingAdd(1))
@@ -430,7 +430,7 @@ namespace NativeSockets
         /// <param name="numbers">The groups to emit (in host byte order).</param>
         /// <param name="destination">The output span.</param>
         /// <param name="length">The current write offset; advanced by the number of characters written.</param>
-        private static void AppendSections(ReadOnlySpan<ushort> numbers, Span<char> destination, ref int length)
+        private static void AppendSections([MustNotSelfAlias] ReadOnlySpan<ushort> numbers, Span<char> destination, ref int length)
         {
             FindCompressionRange(numbers, out var zeroStart, out var zeroEnd);
             var needsColon = false;
@@ -659,7 +659,7 @@ namespace NativeSockets
         ///     filled with zeros according to the <c>::</c> compressor position.
         /// </param>
         /// <typeparam name="TChar">The character type.</typeparam>
-        private static void ParseIpv6<TChar>(ReadOnlySpan<TChar> ipv6AddrText, Span<ushort> numbers) where TChar : unmanaged
+        private static void ParseIpv6<TChar>([MustNotSelfAlias] ReadOnlySpan<TChar> ipv6AddrText, Span<ushort> numbers) where TChar : unmanaged
         {
             var number = 0;
             var index = 0;
@@ -834,7 +834,8 @@ namespace NativeSockets
         /// <remarks>
         ///     This method intentionally avoids <c>(T)(object)value</c>-style boxing/unboxing casts. JIT
         ///     behavior for box-to-unbox sequences can be inconsistent across platforms and may not be
-        ///     optimized away. <c>Unsafe.As</c> is used instead to reinterpret the value without boxing.
+        ///     optimized away. <see cref="Unsafe.As{TFrom, TTo}(ref TFrom)" /> is used instead to reinterpret the value without
+        ///     boxing.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         private static int CharValue<TChar>(TChar value) where TChar : unmanaged

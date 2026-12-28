@@ -1,4 +1,4 @@
-#if !NET8_0_OR_GREATER && NET6_0_OR_GREATER
+#if !NET6_0_OR_GREATER
 using System;
 using System.Buffers;
 using System.Net;
@@ -59,7 +59,7 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 Do not use custom <see cref="EndPoint" /> types or any other approach that reuses a
         ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
         ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
         ///                 the next <c>SendTo</c> call goes to the previously cached address again, and the
@@ -78,9 +78,12 @@ namespace NativeSockets
             if (error != SocketError.Success)
                 return IoResult.Err(error);
 
+            var array = ArrayPool<byte>.Shared.Rent(buffer.Length);
+
             try
             {
-                var num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
+                buffer.CopyTo(array);
+                var num = socket.SendTo(array, 0, buffer.Length, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(SocketError.SocketError);
             }
@@ -95,6 +98,11 @@ namespace NativeSockets
             catch
             {
                 return IoResult.Err(SocketError.SocketError);
+            }
+            finally
+            {
+                if (array is { Length: > 0 })
+                    ArrayPool<byte>.Shared.Return(array);
             }
         }
 
@@ -124,7 +132,7 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 Do not use custom <see cref="EndPoint" /> types or any other approach that reuses a
         ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
         ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
         ///                 the next <c>ReceiveFrom</c> call returns the previously cached address again,
@@ -141,12 +149,16 @@ namespace NativeSockets
 
             var ipEndPoint = GetReceiveFromIpEndPoint(socket);
 
+            var array = ArrayPool<byte>.Shared.Rent(buffer.Length);
+
             try
             {
-                var num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
+                var num = socket.ReceiveFrom(array, 0, buffer.Length, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
 
                 if (num >= 0)
                 {
+                    array.AsSpan(0, num).CopyTo(buffer);
+
                     NativeSocketAddress.FromIpEndPoint((IPEndPoint)ipEndPoint, out socketAddress);
 
                     return IoResult.Ok(num);
@@ -165,6 +177,11 @@ namespace NativeSockets
             catch
             {
                 return IoResult.Err(SocketError.SocketError);
+            }
+            finally
+            {
+                if (array is { Length: > 0 })
+                    ArrayPool<byte>.Shared.Return(array);
             }
         }
 
@@ -268,7 +285,7 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 Do not use custom <see cref="EndPoint" /> types or any other approach that reuses a
         ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
         ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
         ///                 the next <c>SendTo</c> call goes to the previously cached address again, and the
@@ -287,30 +304,24 @@ namespace NativeSockets
             if (error != SocketError.Success)
                 return IoResult.Err(error);
 
-            byte[]? array;
-            ReadOnlySpan<byte> buffer;
+            byte[] array;
+            int bufferLength;
 
             switch (buffers.Length)
             {
                 case 0:
-                    array = null;
-                    buffer = Array.Empty<byte>();
-                    break;
-
-                case 1:
-                    array = null;
-                    buffer = buffers[0].AsReadOnlySpan();
+                    array = Array.Empty<byte>();
+                    bufferLength = 0;
                     break;
 
                 default:
-                    BuildSendBuffer(buffers, out array, out var bufferLength);
-                    buffer = array.AsSpan(0, bufferLength);
+                    BuildSendBuffer(buffers, out array, out bufferLength);
                     break;
             }
 
             try
             {
-                var num = socket.SendTo(buffer, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
+                var num = socket.SendTo(array, 0, bufferLength, WindowsSocketFlags.ToNativeSendSocketFlags(socketFlags), ipEndPoint!);
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(SocketError.SocketError);
             }
@@ -440,7 +451,7 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Do not use custom <c>EndPoint</c> types or any other approach that reuses a
+        ///                 Do not use custom <see cref="EndPoint" /> types or any other approach that reuses a
         ///                 single instance to reduce allocations. The underlying <see cref="Socket" />
         ///                 internally caches <c>_rightEndPoint</c>; since the cached value is a reference,
         ///                 the next <c>ReceiveFrom</c> call returns the previously cached address again,
@@ -457,34 +468,28 @@ namespace NativeSockets
 
             var ipEndPoint = GetReceiveFromIpEndPoint(socket);
 
-            byte[]? array;
-            Span<byte> buffer;
+            byte[] array;
+            int bufferLength;
 
             switch (buffers.Length)
             {
                 case 0:
-                    array = null;
-                    buffer = Array.Empty<byte>();
-                    break;
-
-                case 1:
-                    array = null;
-                    buffer = buffers[0].AsSpan();
+                    array = Array.Empty<byte>();
+                    bufferLength = 0;
                     break;
 
                 default:
-                    RentBuffer(buffers, out array, out var bufferLength);
-                    buffer = array.AsSpan(0, bufferLength);
+                    RentBuffer(buffers, out array, out bufferLength);
                     break;
             }
 
             try
             {
-                var num = socket.ReceiveFrom(buffer, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
+                var num = socket.ReceiveFrom(array, 0, bufferLength, WindowsSocketFlags.ToNativeReceiveSocketFlags(socketFlags), ref ipEndPoint);
 
                 if (num >= 0)
                 {
-                    CopyReceived(array, buffers, buffer.Slice(0, num));
+                    CopyReceived(array, buffers, array.AsSpan(0, num));
 
                     NativeSocketAddress.FromIpEndPoint((IPEndPoint)ipEndPoint, out socketAddress);
 

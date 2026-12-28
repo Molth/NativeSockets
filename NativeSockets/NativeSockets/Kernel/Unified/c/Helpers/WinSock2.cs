@@ -70,7 +70,7 @@ namespace NativeSockets
         /// <param name="ipv6Addr">The 16-byte destination for the Ipv4-mapped Ipv6 ip.</param>
         /// <param name="ipv4Addr">The 4-byte source containing the Ipv4 ip.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static void MapIpv4ToIpv6(Span<byte> ipv6Addr, ReadOnlySpan<byte> ipv4Addr)
+        public static void MapIpv4ToIpv6(Span<byte> ipv6Addr, [MustNotSelfAlias] ReadOnlySpan<byte> ipv4Addr)
         {
             AF_INET_4_MAPPED_AF_INET_6_PREFIX.CopyTo(ipv6Addr);
             ipv4Addr.CopyTo(ipv6Addr.Slice(12));

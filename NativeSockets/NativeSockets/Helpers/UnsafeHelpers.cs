@@ -20,6 +20,6 @@ namespace NativeSockets
         ///     <paramref name="value" /> refers to a location that is alive and is not relocated.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static T* AsPointer<T>(ref T value) where T : unmanaged => (T*)Unsafe.AsPointer(ref value);
+        public static T* AsPointer<T>([MustBePinned] ref T value) where T : unmanaged => (T*)Unsafe.AsPointer(ref value);
     }
 }

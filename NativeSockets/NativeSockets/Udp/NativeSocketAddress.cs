@@ -289,10 +289,12 @@ namespace NativeSockets
         ///             <description>An Ipv6 socket address requires <c>28</c> bytes.</description>
         ///         </item>
         ///     </list>
+        ///     The first two bytes contain the managed <see cref="AddressFamily" /> value in network byte order.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
-        public static SocketError Deserialize(ReadOnlySpan<byte> bytes, out NativeSocketAddress result)
+        [return: MustBeUsed]
+        public static SocketError Deserialize([MustNotSelfAlias] ReadOnlySpan<byte> bytes, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
             return NativeSocketAddressPal.Deserialize(ref result, bytes);
@@ -339,6 +341,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError TryParse(ReadOnlySpan<char> ipEndPointText, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -376,6 +379,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError TryParseIpAddress(ReadOnlySpan<char> ipAddressText, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -392,6 +396,7 @@ namespace NativeSockets
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipEndPoint" /> is null.</exception>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError FromIpEndPoint(IPEndPoint ipEndPoint, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -409,6 +414,7 @@ namespace NativeSockets
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipAddress" /> is null.</exception>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError FromIpAddress(IPAddress ipAddress, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -425,6 +431,7 @@ namespace NativeSockets
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="socketAddress" /> is null.</exception>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError FromSocketAddress(SocketAddress socketAddress, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -442,6 +449,7 @@ namespace NativeSockets
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError FromIpIpv4(ReadOnlySpan<char> ip, ushort port, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);
@@ -474,6 +482,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError FromIpIpv6(ReadOnlySpan<char> ip, ushort port, uint scopeId, out NativeSocketAddress result)
         {
             Unsafe.SkipInit(out result);

@@ -27,6 +27,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError Poll(Socket socket, int microseconds, SelectMode mode, out bool status) => NativeVirtualSocketPal.Poll(VirtualSocket.From(socket), microseconds, mode, out status);
 
         /// <summary>
@@ -46,6 +47,7 @@ namespace NativeSockets
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
+        [return: MustBeUsed]
         public static SocketError PollFlags(Socket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => NativeVirtualSocketPal.PollFlags(VirtualSocket.From(socket), microseconds, inFlags, out outFlags);
 
         /// <summary>
@@ -64,7 +66,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
-        public static int SendTo(Socket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress, out SocketError socketError)
+        public static int SendTo(Socket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.SendTo(VirtualSocket.From(socket), buffer, socketFlags, socketAddress);
             socketError = result.SocketError;
@@ -87,7 +89,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
-        public static int ReceiveFrom(Socket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress, out SocketError socketError)
+        public static int ReceiveFrom(Socket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.ReceiveFrom(VirtualSocket.From(socket), buffer, socketFlags, out socketAddress);
             socketError = result.SocketError;
@@ -109,7 +111,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
-        public static int SendVectored(Socket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, out SocketError socketError)
+        public static int SendVectored(Socket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.SendVectored(VirtualSocket.From(socket), buffers, socketFlags);
             socketError = result.SocketError;
@@ -132,7 +134,7 @@ namespace NativeSockets
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
-        public static int SendToVectored(Socket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress, out SocketError socketError)
+        public static int SendToVectored(Socket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.SendToVectored(VirtualSocket.From(socket), buffers, socketFlags, socketAddress);
             socketError = result.SocketError;
@@ -167,7 +169,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
-        public static int ReceiveVectored(Socket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out SocketError socketError)
+        public static int ReceiveVectored(Socket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.ReceiveVectored(VirtualSocket.From(socket), buffers, socketFlags);
             socketError = result.SocketError;
@@ -203,7 +205,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
-        public static int ReceiveFromVectored(Socket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress, out SocketError socketError)
+        public static int ReceiveFromVectored(Socket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress, [MustBeUsed] out SocketError socketError)
         {
             var result = NativeVirtualSocketPal.ReceiveFromVectored(VirtualSocket.From(socket), buffers, socketFlags, out socketAddress);
             socketError = result.SocketError;

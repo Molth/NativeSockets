@@ -67,6 +67,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Create(bool ipv6, out NativeSocket result)
         {
             var error = SocketPal.Create(ipv6, out var handle);
@@ -103,6 +104,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Close(NativeSocket socket) => SocketPal.Close(socket.Handle);
 
         /// <summary>

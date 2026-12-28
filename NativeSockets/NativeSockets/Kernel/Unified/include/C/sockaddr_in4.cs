@@ -33,7 +33,7 @@ namespace NativeSockets
         public uint sin4_addr;
 
         /// <summary>
-        ///     Padding to align the structure to the size of <c>sockaddr</c> (8 bytes of zeros).
+        ///     Padding to align the structure to the size of <see cref="sockaddr" /> (8 bytes of zeros).
         /// </summary>
         [FieldOffset(8)]
         public fixed byte sin4_zero[8];

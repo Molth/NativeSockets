@@ -1,8 +1,9 @@
 ﻿using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using static NativeSockets.UnixSocketLib;
-using static NativeSockets.LinuxSocketLib;
-using static NativeSockets.LinuxSocketError;
+using static NativeSockets.BsdSocketLib;
+using static NativeSockets.FreeBsdSocketLib;
+using static NativeSockets.FreeBsdSocketError;
 
 // ReSharper disable ALL
 
@@ -11,17 +12,17 @@ namespace NativeSockets
     /// <summary>
     ///     Provides platform-abstracted socket operations.
     /// </summary>
-    internal static unsafe class LinuxSocketPal
+    internal static unsafe class FreeBsdSocketPal
     {
         /// <summary>
         ///     Gets the address family value for Ipv4 used by the current platform.
         /// </summary>
-        public const ushort ADDRESS_FAMILY_INTER_NETWORK_V4 = AF_INET_4;
+        public const ushort ADDRESS_FAMILY_INTER_NETWORK_V4 = (AF_INET_4 << 8) | 16;
 
         /// <summary>
         ///     Gets the address family value for Ipv6 used by the current platform.
         /// </summary>
-        public const ushort ADDRESS_FAMILY_INTER_NETWORK_V6 = AF_INET_6;
+        public const ushort ADDRESS_FAMILY_INTER_NETWORK_V6 = (AF_INET_6 << 8) | 28;
 
         /// <summary>
         ///     Gets the address family value for Ipv4 used by the current platform.
@@ -31,12 +32,12 @@ namespace NativeSockets
         /// <summary>
         ///     Gets the address family value for Ipv6 used by the current platform.
         /// </summary>
-        private const ushort AF_INET_6 = 10;
+        private const ushort AF_INET_6 = 28;
 
         /// <summary>
-        ///     Gets a value indicating whether the Linux socket implementation is supported.
+        ///     Gets a value indicating whether the FreeBSD socket implementation is supported.
         /// </summary>
-        public static bool IsSupported { get; } = OsName.IsLinux();
+        public static bool IsSupported { get; } = OsName.IsFreeBsd();
 
         /// <summary>
         ///     Retrieves the last socket error code from the underlying platform.
@@ -292,7 +293,7 @@ namespace NativeSockets
             fd.events = (short)inEvent;
             fd.revents = default;
 
-            var errno = __poll(&fd, Usize.FromI32Unchecked(1), milliseconds);
+            var errno = __poll(&fd, 1U, milliseconds);
             if (errno == -1)
             {
                 status = false;
@@ -359,7 +360,7 @@ namespace NativeSockets
 
             outFlags = 0;
 
-            var errno = __poll(&fd, Usize.FromI32Unchecked(1), milliseconds);
+            var errno = __poll(&fd, 1U, milliseconds);
             if (errno == -1)
                 return GetLastSocketError();
 
@@ -604,19 +605,13 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SkipLocalsInit]
         public static IoResult SendVectored(nint socket, NativeIoSlice* buffers, int bufferCount, SocketFlags socketFlags)
         {
             msghdr msg = default;
+            msg.msg_iov = (iovec*)buffers;
             msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-            int num;
-
-            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-            {
-                msg.msg_iov = __buffers_native.Buffer;
-                num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-            }
+            var num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
             return num >= 0 ? IoResult.Ok(num) : IoResult.Err(GetLastSocketError());
         }
@@ -637,7 +632,6 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SkipLocalsInit]
         public static IoResult SendToVectoredIpv4(nint socket, NativeIoSlice* buffers, int bufferCount, SocketFlags socketFlags, sockaddr_in4* socketAddress)
         {
             if (socketAddress != null)
@@ -645,15 +639,10 @@ namespace NativeSockets
                 msghdr msg = default;
                 msg.msg_name = socketAddress;
                 msg.msg_namelen = U32.FromI32Unchecked(Unsafe.SizeOf<sockaddr_in4>());
+                msg.msg_iov = (iovec*)buffers;
                 msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-                int num;
-
-                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-                {
-                    msg.msg_iov = __buffers_native.Buffer;
-                    num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-                }
+                var num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(GetLastSocketError());
             }
@@ -677,7 +666,6 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SkipLocalsInit]
         public static IoResult SendToVectoredIpv6(nint socket, NativeIoSlice* buffers, int bufferCount, SocketFlags socketFlags, sockaddr_in6* socketAddress)
         {
             if (socketAddress != null)
@@ -685,15 +673,10 @@ namespace NativeSockets
                 msghdr msg = default;
                 msg.msg_name = socketAddress;
                 msg.msg_namelen = U32.FromI32Unchecked(Unsafe.SizeOf<sockaddr_in6>());
+                msg.msg_iov = (iovec*)buffers;
                 msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-                int num;
-
-                using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-                {
-                    msg.msg_iov = __buffers_native.Buffer;
-                    num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-                }
+                var num = I32.FromIsizeUnchecked(__sendmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
                 return num >= 0 ? IoResult.Ok(num) : IoResult.Err(GetLastSocketError());
             }
@@ -728,19 +711,13 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [SkipLocalsInit]
         public static IoResult ReceiveVectored(nint socket, NativeIoSlice* buffers, int bufferCount, SocketFlags socketFlags)
         {
             msghdr msg = default;
+            msg.msg_iov = (iovec*)buffers;
             msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-            int num;
-
-            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-            {
-                msg.msg_iov = __buffers_native.Buffer;
-                num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-            }
+            var num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
             if (num >= 0)
             {
@@ -789,15 +766,10 @@ namespace NativeSockets
             msghdr msg = default;
             msg.msg_name = &storage;
             msg.msg_namelen = U32.FromI32Unchecked(Unsafe.SizeOf<sockaddr_in4>());
+            msg.msg_iov = (iovec*)buffers;
             msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-            int num;
-
-            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-            {
-                msg.msg_iov = __buffers_native.Buffer;
-                num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-            }
+            var num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
             if (num >= 0)
             {
@@ -849,15 +821,10 @@ namespace NativeSockets
             msghdr msg = default;
             msg.msg_name = &storage;
             msg.msg_namelen = U32.FromI32Unchecked(Unsafe.SizeOf<sockaddr_in6>());
+            msg.msg_iov = (iovec*)buffers;
             msg.msg_iovlen = __get_msg_iovlen(bufferCount);
 
-            int num;
-
-            using (var __buffers_native = Build(bufferCount <= WinSock2.MAX_STACKALLOC_VECTORED_BUFFERS ? NativeScratchBuffer<iovec>.From(stackalloc iovec[bufferCount]) : NativeScratchBuffer<iovec>.Create(bufferCount), buffers))
-            {
-                msg.msg_iov = __buffers_native.Buffer;
-                num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
-            }
+            var num = I32.FromIsizeUnchecked(__recvmsg(I32.FromIsizeUnchecked(socket), &msg, socketFlags));
 
             if (num >= 0)
             {

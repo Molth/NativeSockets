@@ -7,57 +7,10 @@ using System.Runtime.CompilerServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Provides platform-abstracted virtual socket operations.
+    ///     Provides extension methods for <see cref="VirtualSocket" />.
     /// </summary>
-    internal static unsafe class VirtualSocketPal
+    public static class VirtualSocketExtensions
     {
-        /// <summary>
-        ///     The virtual socket pal implementation selected during initialization.
-        /// </summary>
-        private static readonly VirtualSocketPalImpl Impl;
-
-        /// <summary>
-        ///     Initializes a new instance of this class.
-        /// </summary>
-        static VirtualSocketPal() => Impl = NativeSocketPal.IsSupported ? NativeVirtualSocketPal.GetImpl() : ManagedVirtualSocketPal.GetImpl();
-
-        /// <summary>
-        ///     Gets a value that indicates whether a virtual socket has been created.
-        /// </summary>
-        /// <param name="socket">The virtual socket.</param>
-        /// <returns>true if the virtual socket has been created; otherwise false.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static bool IsCreated(VirtualSocket socket) => Impl.IsCreated(socket);
-
-        /// <summary>
-        ///     Creates a virtual socket for the specified address family (Ipv4 or Ipv6).
-        /// </summary>
-        /// <param name="ipv6">true to create an Ipv6 socket; false for Ipv4.</param>
-        /// <param name="socket">When this method returns successfully, contains the created virtual socket.</param>
-        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
-        /// <remarks>
-        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///     thrown.
-        /// </remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [return: MustBeUsed]
-        public static SocketError Create(bool ipv6, out VirtualSocket socket) => Impl.Create(ipv6, out socket);
-
-        /// <summary>
-        ///     Closes a virtual socket.
-        /// </summary>
-        /// <param name="socket">The virtual socket.</param>
-        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
-        /// <remarks>
-        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///     thrown.
-        /// </remarks>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        [return: MustBeUsed]
-        public static SocketError Close(VirtualSocket socket) => Impl.Close(socket);
-
         /// <summary>
         ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
@@ -71,7 +24,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetDualMode(VirtualSocket socket, bool dualMode) => Impl.SetDualMode(socket, dualMode);
+        public static SocketError SetDualMode(this VirtualSocket socket, bool dualMode) => VirtualSocketPal.SetDualMode(socket, dualMode);
 
         /// <summary>
         ///     Sets whether the socket allows its local socket address to be reused.
@@ -86,7 +39,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetReuseAddress(VirtualSocket socket, bool reuseAddress) => Impl.SetReuseAddress(socket, reuseAddress);
+        public static SocketError SetReuseAddress(this VirtualSocket socket, bool reuseAddress) => VirtualSocketPal.SetReuseAddress(socket, reuseAddress);
 
         /// <summary>
         ///     Sets whether the socket should not fragment Ipv4 packets.
@@ -101,7 +54,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetDontFragment(VirtualSocket socket, bool dontFragment) => Impl.SetDontFragment(socket, dontFragment);
+        public static SocketError SetDontFragment(this VirtualSocket socket, bool dontFragment) => VirtualSocketPal.SetDontFragment(socket, dontFragment);
 
         /// <summary>
         ///     Sets whether the socket should not route packets.
@@ -116,7 +69,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetDontRoute(VirtualSocket socket, bool dontRoute) => Impl.SetDontRoute(socket, dontRoute);
+        public static SocketError SetDontRoute(this VirtualSocket socket, bool dontRoute) => VirtualSocketPal.SetDontRoute(socket, dontRoute);
 
         /// <summary>
         ///     Sets whether the socket can send broadcast packets.
@@ -131,7 +84,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetEnableBroadcast(VirtualSocket socket, bool enableBroadcast) => Impl.SetEnableBroadcast(socket, enableBroadcast);
+        public static SocketError SetEnableBroadcast(this VirtualSocket socket, bool enableBroadcast) => VirtualSocketPal.SetEnableBroadcast(socket, enableBroadcast);
 
         /// <summary>
         ///     Sets the Ipv4 time-to-live or Ipv6 hop limit for the socket.
@@ -146,7 +99,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetTtl(VirtualSocket socket, int ttl) => Impl.SetTtl(socket, ttl);
+        public static SocketError SetTtl(this VirtualSocket socket, int ttl) => VirtualSocketPal.SetTtl(socket, ttl);
 
         /// <summary>
         ///     Sets the size of the send buffer for the socket.
@@ -161,7 +114,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetSendBufferSize(VirtualSocket socket, int sendBufferSize) => Impl.SetSendBufferSize(socket, sendBufferSize);
+        public static SocketError SetSendBufferSize(this VirtualSocket socket, int sendBufferSize) => VirtualSocketPal.SetSendBufferSize(socket, sendBufferSize);
 
         /// <summary>
         ///     Sets the size of the receive buffer for the socket.
@@ -176,7 +129,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetReceiveBufferSize(VirtualSocket socket, int receiveBufferSize) => Impl.SetReceiveBufferSize(socket, receiveBufferSize);
+        public static SocketError SetReceiveBufferSize(this VirtualSocket socket, int receiveBufferSize) => VirtualSocketPal.SetReceiveBufferSize(socket, receiveBufferSize);
 
         /// <summary>
         ///     Sets the send timeout for the socket.
@@ -191,7 +144,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetSendTimeout(VirtualSocket socket, int milliseconds) => Impl.SetSendTimeout(socket, milliseconds);
+        public static SocketError SetSendTimeout(this VirtualSocket socket, int milliseconds) => VirtualSocketPal.SetSendTimeout(socket, milliseconds);
 
         /// <summary>
         ///     Sets the receive timeout for the socket.
@@ -206,7 +159,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetReceiveTimeout(VirtualSocket socket, int milliseconds) => Impl.SetReceiveTimeout(socket, milliseconds);
+        public static SocketError SetReceiveTimeout(this VirtualSocket socket, int milliseconds) => VirtualSocketPal.SetReceiveTimeout(socket, milliseconds);
 
         /// <summary>
         ///     Binds a socket to a socket address.
@@ -221,7 +174,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError Bind(VirtualSocket socket, NativeSocketAddress socketAddress) => Impl.Bind(socket, socketAddress);
+        public static SocketError Bind(this VirtualSocket socket, NativeSocketAddress socketAddress) => VirtualSocketPal.Bind(socket, socketAddress);
 
         /// <summary>
         ///     Connects a socket to a socket address.
@@ -236,7 +189,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError Connect(VirtualSocket socket, NativeSocketAddress socketAddress) => Impl.Connect(socket, socketAddress);
+        public static SocketError Connect(this VirtualSocket socket, NativeSocketAddress socketAddress) => VirtualSocketPal.Connect(socket, socketAddress);
 
         /// <summary>
         ///     Sets a socket option.
@@ -262,7 +215,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value) => Impl.SetOption(socket, level, name, value);
+        public static SocketError SetOption(this VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value) => VirtualSocketPal.SetOption(socket, level, name, value);
 
         /// <summary>
         ///     Gets a socket option.
@@ -288,7 +241,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError GetOption(VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value) => Impl.GetOption(socket, level, name, ref value);
+        public static SocketError GetOption(this VirtualSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value) => VirtualSocketPal.GetOption(socket, level, name, ref value);
 
         /// <summary>
         ///     Sets a socket option.
@@ -317,7 +270,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetRawOption(VirtualSocket socket, int level, int name, ReadOnlySpan<byte> value) => Impl.SetRawOption(socket, level, name, value);
+        public static SocketError SetRawOption(this VirtualSocket socket, int level, int name, ReadOnlySpan<byte> value) => VirtualSocketPal.SetRawOption(socket, level, name, value);
 
         /// <summary>
         ///     Gets a socket option.
@@ -346,7 +299,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError GetRawOption(VirtualSocket socket, int level, int name, ref Span<byte> value) => Impl.GetRawOption(socket, level, name, ref value);
+        public static SocketError GetRawOption(this VirtualSocket socket, int level, int name, ref Span<byte> value) => VirtualSocketPal.GetRawOption(socket, level, name, ref value);
 
         /// <summary>
         ///     Sets a socket's blocking mode.
@@ -361,7 +314,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError SetBlocking(VirtualSocket socket, bool blocking) => Impl.SetBlocking(socket, blocking);
+        public static SocketError SetBlocking(this VirtualSocket socket, bool blocking) => VirtualSocketPal.SetBlocking(socket, blocking);
 
         /// <summary>
         ///     Polls a socket for pending events.
@@ -384,7 +337,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError Poll(VirtualSocket socket, int microseconds, SelectMode mode, out bool status) => Impl.Poll(socket, microseconds, mode, out status);
+        public static SocketError Poll(this VirtualSocket socket, int microseconds, SelectMode mode, out bool status) => VirtualSocketPal.Poll(socket, microseconds, mode, out status);
 
         /// <summary>
         ///     Polls a socket for pending events.
@@ -407,7 +360,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError PollFlags(VirtualSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => Impl.PollFlags(socket, microseconds, inFlags, out outFlags);
+        public static SocketError PollFlags(this VirtualSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => VirtualSocketPal.PollFlags(socket, microseconds, inFlags, out outFlags);
 
         /// <summary>
         ///     Gets the local name (socket address) of a socket.
@@ -419,7 +372,7 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 When the managed backend targets .NET 8 or later, an implicit bind during <c>SendTo</c>
+        ///                 When the managed backend targets .NET 8 or later, an implicit bind during <see cref="SendTo" />
         ///                 can leave the local socket address unavailable to this method.
         ///             </description>
         ///         </item>
@@ -434,7 +387,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static SocketError GetName(VirtualSocket socket, out NativeSocketAddress socketAddress) => Impl.GetName(socket, out socketAddress);
+        public static SocketError GetName(this VirtualSocket socket, out NativeSocketAddress socketAddress) => VirtualSocketPal.GetName(socket, out socketAddress);
 
         /// <summary>
         ///     Sends data on a connected socket.
@@ -464,7 +417,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult Send(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags) => Impl.Send(socket, buffer, socketFlags);
+        public static IoResult Send(this VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags) => VirtualSocketPal.Send(socket, buffer, socketFlags);
 
         /// <summary>
         ///     Sends data to a socket address.
@@ -495,7 +448,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult SendTo(VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => Impl.SendTo(socket, buffer, socketFlags, socketAddress);
+        public static IoResult SendTo(this VirtualSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => VirtualSocketPal.SendTo(socket, buffer, socketFlags, socketAddress);
 
         /// <summary>
         ///     Receives data on a connected socket.
@@ -525,7 +478,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult Receive(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => Impl.Receive(socket, buffer, socketFlags);
+        public static IoResult Receive(this VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags) => VirtualSocketPal.Receive(socket, buffer, socketFlags);
 
         /// <summary>
         ///     Receives data from a socket.
@@ -556,7 +509,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult ReceiveFrom(VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => Impl.ReceiveFrom(socket, buffer, socketFlags, out socketAddress);
+        public static IoResult ReceiveFrom(this VirtualSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => VirtualSocketPal.ReceiveFrom(socket, buffer, socketFlags, out socketAddress);
 
         /// <summary>
         ///     Sends data from multiple buffers on a connected socket.
@@ -586,7 +539,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult SendVectored(VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags) => Impl.SendVectored(socket, buffers, socketFlags);
+        public static IoResult SendVectored(this VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags) => VirtualSocketPal.SendVectored(socket, buffers, socketFlags);
 
         /// <summary>
         ///     Sends data from multiple buffers to a socket address.
@@ -617,7 +570,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult SendToVectored(VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => Impl.SendToVectored(socket, buffers, socketFlags, socketAddress);
+        public static IoResult SendToVectored(this VirtualSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress) => VirtualSocketPal.SendToVectored(socket, buffers, socketFlags, socketAddress);
 
         /// <summary>
         ///     Receives data into multiple buffers on a connected socket.
@@ -653,7 +606,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult ReceiveVectored(VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags) => Impl.ReceiveVectored(socket, buffers, socketFlags);
+        public static IoResult ReceiveVectored(this VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags) => VirtualSocketPal.ReceiveVectored(socket, buffers, socketFlags);
 
         /// <summary>
         ///     Receives data into multiple buffers from a socket.
@@ -690,6 +643,6 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
-        public static IoResult ReceiveFromVectored(VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => Impl.ReceiveFromVectored(socket, buffers, socketFlags, out socketAddress);
+        public static IoResult ReceiveFromVectored(this VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => VirtualSocketPal.ReceiveFromVectored(socket, buffers, socketFlags, out socketAddress);
     }
 }

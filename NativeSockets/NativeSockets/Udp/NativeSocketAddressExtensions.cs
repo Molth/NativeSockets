@@ -41,6 +41,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError MapToIpv6(this NativeSocketAddress socketAddress, uint scopeId, out NativeSocketAddress result)
         {
             if (socketAddress.IsIpv6)
@@ -86,8 +87,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <para>
-        ///                 If the family is Ipv6 but the ip is not Ipv4-mapped, returns <see cref="SocketError.InvalidArgument" />
-        ///                 .
+        ///                 If the family is Ipv6 but the ip is not Ipv4-mapped, returns
+        ///                 <see cref="SocketError.InvalidArgument" />.
         ///             </para>
         ///         </item>
         ///         <item>
@@ -99,6 +100,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError MapToIpv4(this NativeSocketAddress socketAddress, out NativeSocketAddress result)
         {
             if (socketAddress.IsIpv4)
@@ -144,9 +146,11 @@ namespace NativeSockets
         ///             </description>
         ///         </item>
         ///     </list>
+        ///     The first two bytes contain the managed <see cref="AddressFamily" /> value in network byte order.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Serialize(in this NativeSocketAddress socketAddress, ref Span<byte> destination) => NativeSocketAddressPal.Serialize(ref destination, socketAddress);
+        [return: MustBeUsed]
+        public static SocketError Serialize(in this NativeSocketAddress socketAddress, [MustNotSelfAlias] ref Span<byte> destination) => NativeSocketAddressPal.Serialize(ref destination, socketAddress);
 
         /// <summary>
         ///     Tries to format a <see cref="NativeSocketAddress" /> as an
@@ -159,6 +163,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError TryFormat(in this NativeSocketAddress socketAddress, ref Span<char> destination)
         {
             Span<char> chars = stackalloc char[NativeSocketAddressPal.MAX_STACKALLOC_FORMAT_CHARS];
@@ -184,6 +189,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError GetIp(this NativeSocketAddress socketAddress, ref Span<char> destination)
         {
             if (!socketAddress.IsIpv4 && !socketAddress.IsIpv6)
@@ -202,6 +208,7 @@ namespace NativeSockets
         ///     <see cref="IPEndPoint" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        [return: MustBeUsed]
         public static SocketError ToIpEndPoint(this NativeSocketAddress socketAddress, out IPEndPoint? result)
         {
             var error = socketAddress.ToIpAddress(out var ipAddress);
@@ -224,6 +231,7 @@ namespace NativeSockets
         ///     <see cref="IPAddress" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        [return: MustBeUsed]
         public static SocketError ToIpAddress(this NativeSocketAddress socketAddress, out IPAddress? result)
         {
             if (!socketAddress.IsIpv4 && !socketAddress.IsIpv6)
@@ -245,6 +253,7 @@ namespace NativeSockets
         ///     <see cref="SocketAddress" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        [return: MustBeUsed]
         public static SocketError ToSocketAddress(this NativeSocketAddress socketAddress, out SocketAddress? result)
         {
             if (!socketAddress.IsIpv4 && !socketAddress.IsIpv6)

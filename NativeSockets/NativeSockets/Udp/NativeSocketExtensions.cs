@@ -22,6 +22,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetDualMode(this NativeSocket socket, bool dualMode)
         {
             var optionValue = dualMode ? 0 : 1;
@@ -38,6 +39,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetReuseAddress(this NativeSocket socket, bool reuseAddress)
         {
             var optionValue = reuseAddress ? 1 : 0;
@@ -62,6 +64,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetDontFragment(this NativeSocket socket, bool dontFragment)
         {
             var optionValue = dontFragment ? OsName.IsLinux() ? 2 : 1 : 0;
@@ -78,6 +81,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetDontRoute(this NativeSocket socket, bool dontRoute)
         {
             var optionValue = dontRoute ? 1 : 0;
@@ -94,6 +98,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetEnableBroadcast(this NativeSocket socket, bool enableBroadcast)
         {
             var optionValue = enableBroadcast ? 1 : 0;
@@ -110,6 +115,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetTtl(this NativeSocket socket, int ttl) => socket.IsIpv4 ? socket.SetOption(SocketOptionLevel.IP, SocketOptionName.IpTimeToLive, MemoryMarshalHelpers.AsReadOnlyBytes(ref ttl)) : socket.SetOption(SocketOptionLevel.IPv6, SocketOptionName.HopLimit, MemoryMarshalHelpers.AsReadOnlyBytes(ref ttl));
 
         /// <summary>
@@ -122,6 +128,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetSendBufferSize(this NativeSocket socket, int sendBufferSize) => socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.SendBuffer, MemoryMarshalHelpers.AsReadOnlyBytes(ref sendBufferSize));
 
         /// <summary>
@@ -134,6 +141,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetReceiveBufferSize(this NativeSocket socket, int receiveBufferSize) => socket.SetOption(SocketOptionLevel.Socket, SocketOptionName.ReceiveBuffer, MemoryMarshalHelpers.AsReadOnlyBytes(ref receiveBufferSize));
 
         /// <summary>
@@ -146,6 +154,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetSendTimeout(this NativeSocket socket, int milliseconds)
         {
             if (!OsName.IsWindows())
@@ -169,6 +178,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetReceiveTimeout(this NativeSocket socket, int milliseconds)
         {
             if (!OsName.IsWindows())
@@ -192,6 +202,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Bind(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.BindIpv4(socket.Handle, (sockaddr_in4*)&socketAddress) : SocketPal.BindIpv6(socket.Handle, (sockaddr_in6*)&socketAddress);
 
         /// <summary>
@@ -204,6 +215,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Connect(this NativeSocket socket, NativeSocketAddress socketAddress) => socket.IsIpv4 ? SocketPal.ConnectIpv4(socket.Handle, (sockaddr_in4*)&socketAddress) : SocketPal.ConnectIpv6(socket.Handle, (sockaddr_in6*)&socketAddress);
 
         /// <summary>
@@ -221,6 +233,7 @@ namespace NativeSockets
         ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetOption(this NativeSocket socket, SocketOptionLevel level, SocketOptionName name, ReadOnlySpan<byte> value)
         {
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
@@ -244,6 +257,7 @@ namespace NativeSockets
         ///     Supported options and their value formats depend on the platform.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError GetOption(this NativeSocket socket, SocketOptionLevel level, SocketOptionName name, ref Span<byte> value)
         {
             var length = value.Length;
@@ -271,6 +285,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetRawOption(this NativeSocket socket, int level, int name, ReadOnlySpan<byte> value)
         {
             fixed (void* pValue = &MemoryMarshal.GetReference(value))
@@ -291,6 +306,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError GetRawOption(this NativeSocket socket, int level, int name, ref Span<byte> value)
         {
             var length = value.Length;
@@ -316,6 +332,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError SetBlocking(this NativeSocket socket, bool blocking) => SocketPal.SetBlocking(socket.Handle, blocking);
 
         /// <summary>
@@ -336,6 +353,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Poll(this NativeSocket socket, int microseconds, SelectMode mode, out bool status) => SocketPal.Poll(socket.Handle, microseconds, mode, out status);
 
         /// <summary>
@@ -356,6 +374,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError PollFlags(this NativeSocket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => SocketPal.PollFlags(socket.Handle, microseconds, inFlags, out outFlags);
 
         /// <summary>
@@ -369,6 +388,7 @@ namespace NativeSockets
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError GetName(this NativeSocket socket, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
@@ -402,6 +422,7 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult Send(this NativeSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags)
         {
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
@@ -428,6 +449,7 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult SendTo(this NativeSocket socket, ReadOnlySpan<byte> buffer, SocketFlags socketFlags, in NativeSocketAddress socketAddress)
         {
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
@@ -456,6 +478,7 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult Receive(this NativeSocket socket, Span<byte> buffer, SocketFlags socketFlags)
         {
             fixed (void* pBuffer = &MemoryMarshal.GetReference(buffer))
@@ -483,6 +506,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static IoResult ReceiveFrom(this NativeSocket socket, Span<byte> buffer, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);
@@ -519,6 +543,7 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult SendVectored(this NativeSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags)
         {
             fixed (NativeIoSlice* pBuffer = &MemoryMarshal.GetReference(buffers))
@@ -545,6 +570,7 @@ namespace NativeSockets
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult SendToVectored(this NativeSocket socket, ReadOnlySpan<NativeIoSlice> buffers, SocketFlags socketFlags, in NativeSocketAddress socketAddress)
         {
             fixed (NativeIoSlice* pBuffer = &MemoryMarshal.GetReference(buffers))
@@ -585,6 +611,7 @@ namespace NativeSockets
         ///     </list>
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static IoResult ReceiveVectored(this NativeSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags)
         {
             fixed (NativeIoSlice* pBuffer = &MemoryMarshal.GetReference(buffers))
@@ -624,6 +651,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static IoResult ReceiveFromVectored(this NativeSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress)
         {
             Unsafe.SkipInit(out socketAddress);

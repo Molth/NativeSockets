@@ -20,14 +20,14 @@ namespace NativeSockets
         /// <summary>
         ///     The length of the slice in bytes.
         /// </summary>
-        private readonly int _length;
+        private readonly nuint _length;
 
         /// <summary>
         ///     Initializes a new instance from an already prepared buffer and length.
         /// </summary>
         /// <param name="buffer">A pointer to the existing native memory buffer.</param>
         /// <param name="length">The number of bytes in the buffer.</param>
-        private NativeIoSlice(void* buffer, int length)
+        private NativeIoSlice(void* buffer, nuint length)
         {
             _buffer = buffer;
             _length = length;
@@ -44,7 +44,8 @@ namespace NativeSockets
         public static NativeIoSlice Create(int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            return new NativeIoSlice(NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(length)), length);
+            var size = Usize.FromI32Unchecked(length);
+            return new NativeIoSlice(NativeMemoryAllocator.AlignedAlloc<byte>(size), size);
         }
 
         /// <summary>
@@ -62,8 +63,9 @@ namespace NativeSockets
         public static NativeIoSlice Create(int length, bool zeroed)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            var buffer = zeroed ? NativeMemoryAllocator.AlignedAllocZeroed<byte>(Usize.FromI32Unchecked(length)) : NativeMemoryAllocator.AlignedAlloc<byte>(Usize.FromI32Unchecked(length));
-            return new NativeIoSlice(buffer, length);
+            var size = Usize.FromI32Unchecked(length);
+            var buffer = zeroed ? NativeMemoryAllocator.AlignedAllocZeroed<byte>(size) : NativeMemoryAllocator.AlignedAlloc<byte>(size);
+            return new NativeIoSlice(buffer, size);
         }
 
         /// <summary>
@@ -83,7 +85,7 @@ namespace NativeSockets
         public static NativeIoSlice From(void* buffer, int length)
         {
             ThrowHelpers.ThrowIfNegative(length, ExceptionArgument.length);
-            return new NativeIoSlice(buffer, length);
+            return new NativeIoSlice(buffer, Usize.FromI32Unchecked(length));
         }
 
         /// <summary>
@@ -108,7 +110,7 @@ namespace NativeSockets
         /// <summary>
         ///     Gets a value that indicates whether this is empty.
         /// </summary>
-        public bool IsEmpty => _length == 0;
+        public bool IsEmpty => _length == Usize.FromI32Unchecked(0);
 
         /// <summary>
         ///     Gets a pointer to the underlying buffer.
@@ -118,7 +120,7 @@ namespace NativeSockets
         /// <summary>
         ///     Gets the length of the slice in bytes.
         /// </summary>
-        public int Length => _length;
+        public int Length => I32.FromUsizeUnchecked(_length);
 
         /// <summary>
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
@@ -131,14 +133,14 @@ namespace NativeSockets
         /// </summary>
         /// <returns>A span over all bytes in this slice.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.AsRef<byte>(_buffer), _length);
+        public Span<byte> AsSpan() => MemoryMarshal.CreateSpan(ref Unsafe.AsRef<byte>(_buffer), Length);
 
         /// <summary>
         ///     Creates a new read-only span over the underlying buffer.
         /// </summary>
         /// <returns>A read-only span over all bytes in this slice.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<byte>(_buffer), _length);
+        public ReadOnlySpan<byte> AsReadOnlySpan() => MemoryMarshal.CreateReadOnlySpan(ref Unsafe.AsRef<byte>(_buffer), Length);
 
         /// <summary>
         ///     Indicates whether the current object is equal to another object.

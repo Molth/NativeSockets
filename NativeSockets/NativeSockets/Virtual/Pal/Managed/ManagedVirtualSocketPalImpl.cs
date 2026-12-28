@@ -861,7 +861,7 @@ namespace NativeSockets
         ///     <list type="bullet">
         ///         <item>
         ///             <description>
-        ///                 On .NET 8 or later, an implicit bind during <c>SendTo</c>
+        ///                 On .NET 8 or later, an implicit bind during <see cref="SendTo" />
         ///                 can leave the local socket address unavailable to this method.
         ///             </description>
         ///         </item>

@@ -1,5 +1,4 @@
-﻿using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using static NativeSockets.UnixNativeLibName;
 
 #pragma warning disable SYSLIB1054 // Use 'LibraryImportAttribute' instead of 'DllImportAttribute' to generate P/Invoke marshalling code at compile time.
@@ -168,23 +167,5 @@ namespace NativeSockets
         /// <returns>The number of bytes received, or -1 on error.</returns>
         [DllImport(DLL_NAME_LIBC, EntryPoint = "recvmsg", CallingConvention = CALLING_CONVENTION, SetLastError = true)]
         public static extern nint _recvmsg(int __socketHandle_native, void* __msg_native, int __socketFlags_native);
-
-        /// <summary>
-        ///     Converts an array of <see cref="NativeIoSlice" /> into native buffer descriptors.
-        /// </summary>
-        /// <param name="buffer">
-        ///     The buffer to receive the converted descriptors, with one element for each source descriptor.
-        /// </param>
-        /// <param name="buffers">Pointer to an array of <see cref="NativeIoSlice" />.</param>
-        /// <returns>The supplied buffer containing the converted descriptors.</returns>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static NativeScratchBuffer<iovec> Build(NativeScratchBuffer<iovec> buffer, NativeIoSlice* buffers)
-        {
-            var span = buffer.AsSpan();
-            for (var i = 0; i < span.Length; i = i.WrappingAdd(1))
-                span[i] = iovec.From(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Buffer, Usize.FromI32Unchecked(Unsafe.Add(ref Unsafe.AsRef<NativeIoSlice>(buffers), Isize.FromI32Unchecked(i)).Length));
-
-            return buffer;
-        }
     }
 }

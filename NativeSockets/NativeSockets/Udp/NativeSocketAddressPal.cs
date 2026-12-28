@@ -61,6 +61,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
+        [return: MustBeUsed]
         public static SocketError TryParseIpEndPoint(ref NativeSocketAddress destination, ReadOnlySpan<char> ipEndPointText)
         {
             if (ipEndPointText.Length < 3)
@@ -114,6 +115,7 @@ namespace NativeSockets
         ///         </item>
         ///     </list>
         /// </remarks>
+        [return: MustBeUsed]
         public static SocketError TryParseIpAddress(ref NativeSocketAddress destination, ReadOnlySpan<char> ipAddressText, ushort port)
         {
             if (ipAddressText.IndexOf(':') >= 0)
@@ -162,9 +164,11 @@ namespace NativeSockets
         ///             </description>
         ///         </item>
         ///     </list>
+        ///     The first two bytes contain the managed <see cref="AddressFamily" /> value in network byte order.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Serialize(ref Span<byte> destination, in NativeSocketAddress source)
+        [return: MustBeUsed]
+        public static SocketError Serialize([MustNotSelfAlias] ref Span<byte> destination, in NativeSocketAddress source)
         {
             if (!source.IsIpv4 && !source.IsIpv6)
                 return SocketError.AddressFamilyNotSupported;
@@ -197,9 +201,11 @@ namespace NativeSockets
         ///             <description>An Ipv6 socket address requires <c>28</c> bytes.</description>
         ///         </item>
         ///     </list>
+        ///     The first two bytes contain the managed <see cref="AddressFamily" /> value in network byte order.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static SocketError Deserialize(ref NativeSocketAddress destination, ReadOnlySpan<byte> source)
+        [return: MustBeUsed]
+        public static SocketError Deserialize(ref NativeSocketAddress destination, [MustNotSelfAlias] ReadOnlySpan<byte> source)
         {
             if (source.Length < 8)
                 return SocketError.NoBufferSpaceAvailable;
@@ -286,6 +292,7 @@ namespace NativeSockets
         /// </param>
         /// <param name="source">A reference to the socket address to format.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        [return: MustBeUsed]
         public static SocketError FormatAsIpEndPoint(ref Span<char> destination, in NativeSocketAddress source)
         {
             var length = 0;
@@ -335,6 +342,7 @@ namespace NativeSockets
         /// <param name="ipEndPoint">The <see cref="IPEndPoint" /> containing the ip and port.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipEndPoint" /> is null.</exception>
+        [return: MustBeUsed]
         public static SocketError SetFromIpEndPoint(ref NativeSocketAddress destination, IPEndPoint ipEndPoint) => SetFromIpAddress(ref destination, ipEndPoint.Address, U16.FromI32Unchecked(ipEndPoint.Port));
 
         /// <summary>
@@ -345,6 +353,7 @@ namespace NativeSockets
         /// <param name="port">The port number.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="ipAddress" /> is null.</exception>
+        [return: MustBeUsed]
         public static SocketError SetFromIpAddress(ref NativeSocketAddress destination, IPAddress ipAddress, ushort port)
         {
             if (ipAddress.AddressFamily == AddressFamily.InterNetwork || ipAddress.AddressFamily == AddressFamily.InterNetworkV6)
@@ -370,6 +379,7 @@ namespace NativeSockets
         /// <param name="socketAddress">The source <see cref="SocketAddress" /> to copy from.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="socketAddress" /> is null.</exception>
+        [return: MustBeUsed]
         public static SocketError SetFromSocketAddress(ref NativeSocketAddress destination, SocketAddress socketAddress)
         {
             if (socketAddress.Family == AddressFamily.InterNetwork || socketAddress.Family == AddressFamily.InterNetworkV6)
@@ -406,6 +416,7 @@ namespace NativeSockets
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError SetFromIpIpv4(ref NativeSocketAddress destination, ReadOnlySpan<char> ip, ushort port)
         {
             Unsafe.SkipInit(out sockaddr_in4 __socketAddress_native);
@@ -440,6 +451,7 @@ namespace NativeSockets
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [SkipLocalsInit]
+        [return: MustBeUsed]
         public static SocketError SetFromIpIpv6(ref NativeSocketAddress destination, ReadOnlySpan<char> ip, ushort port, uint scopeId)
         {
             if (ip.Length >= 2 && I32.FromCharUnchecked(ip[0]) == I32.FromCharUnchecked('[') && I32.FromCharUnchecked(ip[^1]) == I32.FromCharUnchecked(']'))
@@ -461,7 +473,7 @@ namespace NativeSockets
         /// <param name="__socketAddress_native">The source Ipv4 socket address.</param>
         /// <param name="port">The port number in host byte order.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void SetFromSocketAddressIpv4(ref NativeSocketAddress destination, ref sockaddr_in4 __socketAddress_native, ushort port)
+        private static void SetFromSocketAddressIpv4(ref NativeSocketAddress destination, [MustNotSelfAlias] ref sockaddr_in4 __socketAddress_native, ushort port)
         {
             __socketAddress_native.sin4_family = SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V4;
             __socketAddress_native.sin4_port = WinSock2.HOST_TO_NET_16(port);
@@ -478,7 +490,7 @@ namespace NativeSockets
         /// <param name="port">The port number in host byte order.</param>
         /// <param name="scopeId">The Ipv6 scope id.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private static void SetFromSocketAddressIpv6(ref NativeSocketAddress destination, ref sockaddr_in6 __socketAddress_native, ushort port, uint scopeId)
+        private static void SetFromSocketAddressIpv6(ref NativeSocketAddress destination, [MustNotSelfAlias] ref sockaddr_in6 __socketAddress_native, ushort port, uint scopeId)
         {
             __socketAddress_native.sin6_family = SocketPal.ADDRESS_FAMILY_INTER_NETWORK_V6;
             __socketAddress_native.sin6_port = WinSock2.HOST_TO_NET_16(port);

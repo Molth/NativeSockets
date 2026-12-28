@@ -24,6 +24,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError GetLastSocketError() => SocketPal.GetLastSocketError();
 
         /// <summary>
@@ -34,6 +35,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Startup() => SocketPal.Startup();
 
         /// <summary>
@@ -44,6 +46,7 @@ namespace NativeSockets
         ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        [return: MustBeUsed]
         public static SocketError Cleanup() => SocketPal.Cleanup();
     }
 }
