@@ -61,10 +61,11 @@ namespace NativeSockets
         internal static VirtualSocket From(nint handle, AddressFamily addressFamily) => new(handle, addressFamily);
 
         /// <summary>
-        ///     Creates a virtual socket wrapper for an existing managed socket.
+        ///     Creates a virtual socket wrapper for the native handle of an existing managed socket, for use by the
+        ///     native socket backend.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <returns>A virtual socket wrapping <paramref name="socket" />.</returns>
+        /// <returns>A virtual socket wrapping the native handle of <paramref name="socket" />.</returns>
         /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         internal static VirtualSocket From(Socket socket) => new(socket.Handle, socket.AddressFamily);
@@ -101,9 +102,9 @@ namespace NativeSockets
         /// <param name="socket">When this method returns successfully, contains the created virtual socket.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
-        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///     thrown.
+        ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />, exceptions from creating
+        ///     the managed socket or its handle are caught and reported as the <see cref="SocketError" /> instead of
+        ///     being thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -113,7 +114,11 @@ namespace NativeSockets
         ///     Closes a virtual socket.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <returns>
+        ///     <see cref="SocketError.Success" /> on success; otherwise an error code. When the native socket backend
+        ///     is selected, a successful handle close is followed by socket subsystem cleanup, whose result is
+        ///     returned.
+        /// </returns>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
         ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being

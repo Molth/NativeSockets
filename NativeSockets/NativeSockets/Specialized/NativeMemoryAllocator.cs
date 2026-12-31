@@ -18,8 +18,17 @@ namespace NativeSockets
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead exceeds the maximum
+        ///     native-sized unsigned integer in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer in the .NET Standard
+        ///     2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -36,8 +45,17 @@ namespace NativeSockets
         /// <typeparam name="T">The unmanaged element type of the block to allocate.</typeparam>
         /// <returns>A pointer to the allocated and zeroed aligned block of memory.</returns>
         /// <exception cref="OverflowException">
-        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements
-        ///     exceeds the maximum native-sized value.
+        ///     Thrown when the byte count required for <paramref name="elementCount" /> elements exceeds the maximum native-sized
+        ///     unsigned integer.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead exceeds the maximum
+        ///     native-sized unsigned integer in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer in the .NET Standard
+        ///     2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -59,8 +77,13 @@ namespace NativeSockets
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size overflows a native-sized integer
-        ///     on .NET versions earlier than .NET 6.
+        ///     Thrown when the required allocation size including alignment and allocation overhead exceeds the maximum
+        ///     native-sized unsigned integer in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer in the .NET Standard
+        ///     2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -91,8 +114,13 @@ namespace NativeSockets
         ///     Thrown when <paramref name="alignment" /> is not a power of two.
         /// </exception>
         /// <exception cref="OverflowException">
-        ///     Thrown when the required allocation size overflows a native-sized integer
-        ///     on .NET versions earlier than .NET 6.
+        ///     Thrown when the required allocation size including alignment and allocation overhead exceeds the maximum
+        ///     native-sized unsigned integer in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer in the .NET Standard
+        ///     2.1 or .NET 5 builds.
         /// </exception>
         /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         [MethodImpl(MethodImplOptions.NoInlining)]

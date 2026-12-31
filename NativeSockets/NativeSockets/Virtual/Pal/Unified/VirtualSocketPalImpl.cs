@@ -244,7 +244,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
+        ///                 When the native socket backend is selected, if the data was truncated, returns
+        ///                 <see cref="IoResult.Err" /> with
         ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
@@ -268,7 +269,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
+        ///                 When the native socket backend is selected, if the data was truncated, returns
+        ///                 <see cref="IoResult.Err" /> with
         ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>

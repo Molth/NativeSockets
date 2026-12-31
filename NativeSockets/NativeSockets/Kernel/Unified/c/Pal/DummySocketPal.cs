@@ -7,17 +7,17 @@ using System.Runtime.CompilerServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Provides platform-abstracted socket operations.
+    ///     Provides a placeholder implementation for platforms without native socket support.
     /// </summary>
     internal static unsafe class DummySocketPal
     {
         /// <summary>
-        ///     Gets the address family value for Ipv4 used by the current platform.
+        ///     The fallback Ipv4 address family value defined by <see cref="AddressFamily.InterNetwork" />.
         /// </summary>
         public const ushort ADDRESS_FAMILY_INTER_NETWORK_V4 = (ushort)AddressFamily.InterNetwork;
 
         /// <summary>
-        ///     Gets the address family value for Ipv6 used by the current platform.
+        ///     The fallback Ipv6 address family value defined by <see cref="AddressFamily.InterNetworkV6" />.
         /// </summary>
         public const ushort ADDRESS_FAMILY_INTER_NETWORK_V6 = (ushort)AddressFamily.InterNetworkV6;
 

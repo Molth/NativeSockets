@@ -1,6 +1,6 @@
 # NativeSockets
 
-[NativeSockets](https://www.nuget.org/packages/NativeSockets/) is a C# UDP library for Ipv4 and Ipv6. It provides native socket access, a runtime-selected native or managed backend, and extensions for existing `System.Net.Sockets.Socket` instances. Its operations include binding, connecting, polling, socket options, and single-buffer and vectored datagram I/O.
+[NativeSockets](https://www.nuget.org/packages/NativeSockets/) is a C# UDP library for Ipv4 and Ipv6. It provides native socket access, a runtime-selected native or managed backend, and extensions for existing `System.Net.Sockets.Socket` instances. Its operations include binding, connecting, polling, socket options, and single-buffer and vectored datagram I/O. The native backend calls platform socket functions directly from C# without a separately compiled native helper library. Native socket addresses and vectored I/O expose buffer and endpoint representations suitable for avoiding additional managed allocations on the native path.
 
 The package targets .NET Standard 2.1 and .NET 5 through .NET 11. The `netstandard2.1` target references `System.Runtime.CompilerServices.Unsafe`.
 
@@ -22,9 +22,13 @@ Select by socket ownership, endpoint representation, buffer layout, and error re
 | Work directly with a native handle | `NativeSocket`     | Verify `NativeSocketPal.IsSupported` and establish who manages the socket subsystem and handle.           |
 | Keep an existing managed socket    | `SocketExtensions` | Resolve the exact extension overload and check its error output.                                          |
 
-Native dispatch includes Windows, Linux, Apple, and FreeBSD implementations. Evaluate each required deployment target separately. `NativeSocketPal.IsSupported` indicates native backend availability. It does not determine whether a particular option or address family is available.
+## Platform support
 
-When native support is absent, `VirtualSocket` and `SocketExtensions` select the managed backend. Direct `NativeSocket` operations have no such fallback. A failed operation on a supported backend does not trigger a retry on the other backend. If native execution is required, the managed path cannot satisfy that requirement.
+NativeSockets supports Android, HarmonyOS, and MagicOS through the Linux native backend. macOS, iOS, Mac Catalyst, tvOS, watchOS, and visionOS use the Apple native backend. Windows and FreeBSD each have a native backend.
+
+NativeSockets selects the backend using the platform identity reported by the runtime. Its target framework list alone cannot establish mobile platform support. `NativeSocketPal.IsSupported` is true when a native backend recognizes the platform and the runtime reports support for Ipv4 or Ipv6. Verify the required address family and socket options separately on the deployment target.
+
+When native support is absent, `VirtualSocket` and `SocketExtensions` select the managed backend. Verify that the runtime supports the required `Socket` operations on that target. Direct `NativeSocket` operations have no such fallback. A failed operation on a supported backend does not trigger a retry on the other backend. If native execution is required, the managed path cannot satisfy that requirement.
 
 If either backend is acceptable, assess the value of a shared calling interface across targets. Compare the endpoint conversions, buffer handling, and error translation the caller would need with each API. Verify required behavior and costs on each selected path. A shared underlying socket implementation alone establishes neither equivalent integration work nor a performance advantage.
 
@@ -40,11 +44,11 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Verify the exact call
 
-- Use the current source for the relevant target. Distinguish the declaration selected at compile time from the path selected at runtime. Limit execution claims to the build and paths actually exercised.
+- Use the current source of the library and the dependencies that determine the result for the selected target. Distinguish the declaration selected at compile time from the path selected at runtime. Limit execution claims to the build and paths actually exercised.
 - Resolve the receiver type, generic arguments, overload, conversions, and omitted arguments. Read that member's declaration, constraints, annotations, and XML documentation.
 - Trace the implementation only as far as needed to establish the behavior the caller depends on. Include forwarding members, helpers, and reachable branches that can change the result.
 - Use the implementation to establish what the selected build does. Use the public contract to establish what callers may rely on. An internal check does not waive a precondition. An observed implementation detail does not establish a guarantee.
-- If relevant evidence is missing, distinguish documented guarantees from unverified behavior. If the implementation conflicts with a required guarantee, report the conflict and avoid relying on the disputed behavior. Continue independent work.
+- If evidence is missing or conflicting, identify the unresolved condition. Do not rely on disputed behavior or silently impose an extra caller obligation. Continue independent work.
 
 ### Cover the caller's input domain
 
@@ -55,12 +59,20 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Assess safety at the call boundary
 
-- Identify the conditions required for each access. Trace what types, construction, validation, and delegated operations establish. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
-- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Neither an `unsafe` context, an `Unsafe` identifier, nor native storage determines whether a call is safe.
+- Identify the conditions required for each access and which party establishes and maintains them. Trace what types, construction, validation, and delegated operations guarantee. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
+- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, an `Unsafe` identifier, or native storage.
 - Treat analyzer results as evidence only for the rules and code paths actually checked. When relying on a diagnostic or its absence, verify which analyzers ran in the consuming build. A package reference, clean build, or passing tests alone cannot establish that a borrowed address remains valid through its last use.
 - Trace values through argument preparation, implicit conversions, and wrappers. Verify units, signedness, range, and overflow behavior at each step that can change the result. A later conversion cannot recover discarded bits. Account for the caller's build settings and the target pointer width.
 - Check whether the contract permits the intended combination of overlapping operations on the same socket or storage. Keep dependent operations within the handle and buffer lifetimes. A readiness result provides no lifetime guarantee.
 - If neither the implementation nor the caller contract establishes a necessary condition, report the gap. Do not invent a precondition. The frequency of low-level operations alone cannot establish failure probability.
+
+### Type layout
+
+Apply these rules to types whose representation or storage the selected library operation relies on when you define or modify those types. Using an existing type does not authorize changing its declaration or unrelated consuming code.
+
+- In structs, never use `LayoutKind.Auto` or properties with compiler-generated backing fields. Declare stored fields explicitly. Computed properties without backing fields are permitted.
+- Never apply `StructLayout` to a class. The property restriction does not apply to classes or interfaces.
+- Check required size, alignment, offsets, initialization, and byte order against the selected API. A layout attribute alone cannot establish compatibility.
 
 ### Compare values and use keys
 
@@ -70,8 +82,9 @@ Apply each rule where its conditions hold. For a question limited to documented 
 
 ### Diagnose unexpected behavior
 
-- Compare the observed result with the exact overload's contract for the supplied inputs, state, and environment. A documented error can occur on a valid call. Check how the caller interpreted the result before inferring a defect.
-- Trace the relevant state across the call boundary. Attribute a fault only when a violated condition or guarantee explains the symptom. Leave unresolved causes open.
+- Compare the inputs, state, environment, and interpretation of the result with the selected overload's contract. Check each wrapper against the contract of the operation it calls.
+- Attribute a symptom to caller misuse only when a violated caller obligation explains it. Do not report caller misuse as a library defect or require the library to prevent or document it.
+- For a library defect, show a reachable violation of a guarantee, including any promised rejection. A documented failure alone proves neither misuse nor a defect. Leave unresolved causes open.
 - Use review findings only within their verified scope. The number of reviews alone establishes neither the cause of a failure nor the correctness of the implementation.
 
 ### Manage socket lifetime
@@ -79,7 +92,7 @@ Apply each rule where its conditions hold. For a question limited to documented 
 - Check the `SocketError` from `NativeSocket.Create` or `VirtualSocket.Create` before using the output. Close a successfully created socket through its owning API. Use `Close` when the close status matters.
 - `VirtualSocket.Create` and `VirtualSocket.Close` manage native subsystem startup and cleanup on the native path. On that path, a successful handle close is followed by cleanup, whose status is returned. A failure result alone does not prove the handle remains open. Do not repeat the close based on that result alone or add manual subsystem calls around this lifecycle.
 - For direct native access, respect the platform's initialization requirements. Pair successful explicit `NativeSocketPal.Startup` calls with `Cleanup` after dependent operations finish. The managed fallback for `VirtualSocket` does not apply to direct `NativeSocketPal` calls. If the platform has no native implementation, `GetLastSocketError` itself can throw `PlatformNotSupportedException`.
-- `NativeSocket.From` wraps an existing handle without duplicating it. Keep the owner alive and the handle open throughout use. Both `Close` and `Dispose` close the underlying handle. Use the existing owner's release path for borrowed handles.
+- `NativeSocket.From` wraps an existing handle without duplicating it. For a borrowed handle, keep the owner alive and the handle open throughout use. Leave release to the owner. Both `NativeSocket.Close` and `Dispose` attempt to close the underlying handle.
 
 ### Check endpoints, flags, and timeouts
 
@@ -97,15 +110,16 @@ Resolve the exact overload. Check each return value or output marked `MustBeUsed
 |----------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `SocketError` return value                               | Check for `SocketError.Success` before using success-dependent outputs. The return value itself carries the error on failure.                      |
 | `IoResult` from `NativeSocket` or `VirtualSocket` I/O    | `IoTag.Ok` reports a byte count in `BytesTransferred`. `IoTag.Err` reports `-1` there and supplies the `SocketError`.                              |
-| `int` with `out SocketError` from `SocketExtensions` I/O | Check the error output first. On success the return value is the byte count. On failure the return value is `-1` and the output carries the error. |
+| `int` with `out SocketError` from `SocketExtensions` I/O | Check the error before using the count, or forward both together. The count is bytes transferred on success and `-1` on failure.                   |
 
-- Use `Tag` to distinguish `IoResult` outcomes, or an equivalent check established for the selected operation. A count check suffices for success versus failure when the operation guarantees a nonnegative count or `-1`. Read `SocketError` from the same result when the cause matters.
+- Use `Tag` to distinguish `IoResult` outcomes, or an equivalent check established for the selected operation. A count check suffices for success versus failure when the operation guarantees a nonnegative count or `-1`. Read `SocketError` from the same result when the cause matters. For `SocketExtensions` I/O, the separate `out SocketError` still requires checking or propagation.
 - Use the error supplied by the operation. A later last-error query can refer to a different operation. If an adapter exposes only the count, trace whether it preserves, translates, or discards the error before attributing that limitation to the library.
-- Check documented exceptions separately. If the call throws, do not interpret its outputs as a returned socket status.
+- Check exceptions separately from returned failures. A status result or a `Try` prefix does not exclude exceptions from validation, size calculations, allocation, or delegated operations. Distinguish existing exceptions translated by the selected adapter from exceptions that escape it. If a call throws, it supplies no return status.
+- `NativeIoSlice.Create` can propagate allocation exceptions. For vectored I/O, check the combined byte length on the managed path and the descriptor allocation size on native paths that allocate descriptors. The managed staging buffer length must fit in `int`. Buffer preparation can throw `OverflowException` or `OutOfMemoryException` before I/O supplies a socket result.
 - To reduce branches, a range check may use one unsigned comparison for both bounds. `ArgumentOutOfRangeException.ActualValue` may then contain the converted operand. Its numeric value and runtime type can differ from the original argument. `ParamName` does not specify how `ActualValue` is represented. Unless the overload guarantees that representation, do not cast it based on the parameter type or use it to reconstruct the input.
 - Before continuing after a failure, establish which outputs remain valid and what state the operation leaves behind. Do not assume that failure preserves the original state.
 - Preserve the distinctions the caller needs when translating or forwarding results. Check a result before using an output or taking an action that depends on it. Where the contract permits propagation, forward the status and any required outputs together so the next caller can check them. A discarded value or an unused assignment does not satisfy either obligation.
-- Treat managed and native out-of-memory conditions as unrecoverable. Use successful allocation results directly. Do not add checks, retries, fallbacks, rollback, or cleanup specifically for out-of-memory conditions. Preserve cleanup required on ordinary failure paths. Do not add handlers that can catch `OutOfMemoryException`, even if they rethrow.
+- Treat managed and native out-of-memory conditions as unrecoverable. Preserve the selected operation's existing error translation and let escaping allocator exceptions, including `OutOfMemoryException`, propagate. Use successful allocation results directly. Do not add handlers that can catch `OutOfMemoryException`, even to rethrow it. Do not add checks, retries, fallbacks, rollback, or cleanup specifically for memory exhaustion. Preserve cleanup required for normal operation and other failures.
 - Handle reported socket errors through the socket contract. A resource-related socket status alone does not establish an allocation failure in the caller. Do not replace a returned error with an inferred exception or retry policy.
 
 ### Interpret each datagram result
@@ -118,7 +132,7 @@ Resolve the exact overload. Check each return value or output marked `MustBeUsed
 ### Keep buffers valid
 
 - Check byte lengths, offsets, aggregate slice lengths, descriptor counts, and platform limits before narrowing values. Preserve readable send ranges and writable receive ranges through the operation. Check descriptor storage and the payload ranges it references separately.
-- `NativeIoSlice.Create` allocates storage. Both pointer and span overloads of `NativeIoSlice.From` take ownership of the address they retain. That address must be the base of an allocation compatible with the aligned release operation. Pinning alone does not meet that requirement. Dispose owned slices after the last dependent use.
+- `NativeIoSlice.Create` allocates storage. Both the pointer and span overloads of `NativeIoSlice.From` transfer ownership of the buffer to the slice. The retained address must be the base of an allocation compatible with the aligned release performed by `Dispose`. Pinning a borrowed buffer or limiting the lifetime of the descriptor does not satisfy the ownership contract. Dispose owned slices after the last dependent use.
 - Keep movable storage pinned wherever `MustBePinned` applies and while derived addresses remain in use. Apply `MustNotSelfAlias` and the member's overlap rules to the full underlying ranges. Distinct descriptors can reference overlapping storage. Passing a slice to a synchronous vectored operation does not transfer its storage to the socket.
 - Establish the intended payload length in bytes. When encoding into a buffer, bound writes by the available storage and check completion before sending. Submit only the intended initialized range. For vectored sends, the slice lengths together describe one datagram. The socket cannot infer bytes omitted before the call.
 - Distinguish caller storage capacity, application queue limits, the socket send buffer, and the permitted datagram size. `SetSendBufferSize` configures the socket. It cannot enlarge caller storage or establish that a payload fits. Compare the intended, produced, and submitted lengths with the reported outcome before attributing a failure to a specific limit.

@@ -15,8 +15,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. On the Linux, Apple and FreeBSD native backends, a non-negative timeout is truncated to whole
+        ///     milliseconds.
         /// </param>
         /// <param name="mode">The select mode.</param>
         /// <param name="status">
@@ -25,8 +26,9 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         [return: MustBeUsed]
         public static SocketError Poll(Socket socket, int microseconds, SelectMode mode, out bool status) => NativeVirtualSocketPal.Poll(VirtualSocket.From(socket), microseconds, mode, out status);
 
@@ -35,8 +37,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. On the Linux, Apple and FreeBSD native backends, a non-negative timeout is truncated to whole
+        ///     milliseconds.
         /// </param>
         /// <param name="inFlags">The polling flags to check.</param>
         /// <param name="outFlags">
@@ -45,8 +48,9 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         [return: MustBeUsed]
         public static SocketError PollFlags(Socket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => NativeVirtualSocketPal.PollFlags(VirtualSocket.From(socket), microseconds, inFlags, out outFlags);
 
@@ -56,12 +60,13 @@ namespace NativeSockets
         /// <param name="socket">The socket.</param>
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
@@ -79,12 +84,16 @@ namespace NativeSockets
         /// <param name="socket">The socket.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.Peek" />. Any other flags are silently ignored.
@@ -105,7 +114,17 @@ namespace NativeSockets
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="buffers" />
+        ///     contains more than <c>32</c> descriptors.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -124,11 +143,21 @@ namespace NativeSockets
         /// <param name="socket">The socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes sent, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="buffers" />
+        ///     contains more than <c>32</c> descriptors.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -150,7 +179,17 @@ namespace NativeSockets
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="buffers" />
+        ///     contains more than <c>32</c> descriptors.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
@@ -182,11 +221,24 @@ namespace NativeSockets
         /// <param name="socket">The socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <param name="socketError">When this method returns, contains the error code of the operation.</param>
         /// <returns>The number of bytes received, or -1 on error.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="buffers" />
+        ///     contains more than <c>32</c> descriptors.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">

@@ -65,6 +65,20 @@ namespace NativeSockets
         /// <param name="length">The number of elements to allocate.</param>
         /// <returns>A newly allocated scoped array.</returns>
         /// <exception cref="ArgumentOutOfRangeException">Thrown if <paramref name="length" /> is negative.</exception>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the byte count required for <paramref name="length" /> elements exceeds the maximum
+        ///     native-sized unsigned integer on a 32-bit process.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead exceeds the maximum
+        ///     native-sized unsigned integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size including alignment and allocation overhead is representable as
+        ///     a native-sized unsigned integer but exceeds the maximum native-sized signed integer on a 32-bit process
+        ///     in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static NativeScratchBuffer<T> Create(int length)
         {

@@ -15,9 +15,9 @@ namespace NativeSockets
         /// <summary>
         ///     Maps this socket address to an Ipv6 socket address.
         /// </summary>
-        /// <param name="socketAddress">The socket address to map.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to map.</param>
         /// <param name="scopeId">The Ipv6 scope id.</param>
-        /// <param name="result">When this method returns successfully, contains the mapped socket address.</param>
+        /// <param name="result">When this method returns successfully, contains the mapped <see cref="NativeSocketAddress" />.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -69,8 +69,8 @@ namespace NativeSockets
         /// <summary>
         ///     Maps this socket address to an Ipv4 socket address.
         /// </summary>
-        /// <param name="socketAddress">The socket address to map.</param>
-        /// <param name="result">When this method returns successfully, contains the mapped socket address.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to map.</param>
+        /// <param name="result">When this method returns successfully, contains the mapped <see cref="NativeSocketAddress" />.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -127,7 +127,7 @@ namespace NativeSockets
         /// <summary>
         ///     Serializes a <see cref="NativeSocketAddress" /> into the specified byte span.
         /// </summary>
-        /// <param name="socketAddress">The socket address to serialize.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to serialize.</param>
         /// <param name="destination">
         ///     The byte span to receive the serialized socket address. On
         ///     success, it is sliced to the number of bytes actually written.
@@ -156,7 +156,7 @@ namespace NativeSockets
         ///     Tries to format a <see cref="NativeSocketAddress" /> as an
         ///     <see cref="IPEndPoint" /> string into the provided span of characters.
         /// </summary>
-        /// <param name="socketAddress">The socket address to format.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to format.</param>
         /// <param name="destination">
         ///     The character span to receive the <see cref="IPEndPoint" />
         ///     string; resized to the actual length on success.
@@ -202,12 +202,20 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a <see cref="NativeSocketAddress" /> into an <see cref="IPEndPoint" />.
         /// </summary>
-        /// <param name="socketAddress">The socket address to convert.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to convert.</param>
         /// <param name="result">
         ///     When this method returns, contains the converted
         ///     <see cref="IPEndPoint" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when this instance is an Ipv4 or Ipv6 socket address and memory allocation fails while creating the
+        ///     <see cref="IPAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when this instance is an Ipv4 or Ipv6 socket address and memory allocation fails while creating the
+        ///     <see cref="IPEndPoint" />.
+        /// </exception>
         [return: MustBeUsed]
         public static SocketError ToIpEndPoint(this NativeSocketAddress socketAddress, out IPEndPoint? result)
         {
@@ -225,12 +233,16 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a <see cref="NativeSocketAddress" /> into an <see cref="IPAddress" />.
         /// </summary>
-        /// <param name="socketAddress">The socket address to convert.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to convert.</param>
         /// <param name="result">
         ///     When this method returns, contains the converted
         ///     <see cref="IPAddress" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when this instance is an Ipv4 or Ipv6 socket address and memory allocation fails while creating the
+        ///     <see cref="IPAddress" />.
+        /// </exception>
         [return: MustBeUsed]
         public static SocketError ToIpAddress(this NativeSocketAddress socketAddress, out IPAddress? result)
         {
@@ -247,12 +259,16 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a <see cref="NativeSocketAddress" /> into a <see cref="SocketAddress" />.
         /// </summary>
-        /// <param name="socketAddress">The socket address to convert.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to convert.</param>
         /// <param name="result">
         ///     When this method returns, contains the converted
         ///     <see cref="SocketAddress" />, or null if the address family is not supported.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when this instance is an Ipv4 or Ipv6 socket address and memory allocation fails while creating the
+        ///     <see cref="SocketAddress" />.
+        /// </exception>
         [return: MustBeUsed]
         public static SocketError ToSocketAddress(this NativeSocketAddress socketAddress, out SocketAddress? result)
         {

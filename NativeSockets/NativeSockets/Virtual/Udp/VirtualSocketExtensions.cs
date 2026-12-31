@@ -165,11 +165,14 @@ namespace NativeSockets
         ///     Binds a socket to a socket address.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="socketAddress">The socket address to bind to.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to bind to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket address in the managed socket backend.
+        /// </exception>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead of being
         ///     thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -180,11 +183,14 @@ namespace NativeSockets
         ///     Connects a socket to a socket address.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="socketAddress">The socket address to connect to.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to connect to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket address in the managed socket backend.
+        /// </exception>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead of being
         ///     thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -321,8 +327,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. When the Linux, Apple or FreeBSD native socket backend is selected, a non-negative timeout is
+        ///     truncated to whole milliseconds.
         /// </param>
         /// <param name="mode">The select mode.</param>
         /// <param name="status">
@@ -344,8 +351,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. When the Linux, Apple or FreeBSD native socket backend is selected, a non-negative timeout is
+        ///     truncated to whole milliseconds.
         /// </param>
         /// <param name="inFlags">The polling flags to check.</param>
         /// <param name="outFlags">
@@ -353,10 +361,22 @@ namespace NativeSockets
         ///     if no requested events are ready.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for
+        ///     <see cref="SelectModeFlags.SelectRead" /> in the managed socket backend.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for
+        ///     <see cref="SelectModeFlags.SelectWrite" /> in the managed socket backend.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for
+        ///     <see cref="SelectModeFlags.SelectError" /> in the managed socket backend.
+        /// </exception>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///     exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///     thrown.
+        ///     socket exceptions and object disposal during polling are reported as the <see cref="SocketError" /> instead of
+        ///     being thrown.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -366,7 +386,10 @@ namespace NativeSockets
         ///     Gets the local name (socket address) of a socket.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the local socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the local
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -425,10 +448,26 @@ namespace NativeSockets
         /// <param name="socket">The virtual socket.</param>
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the destination socket address in the managed socket
+        ///     backend and the address family of <paramref name="socket" /> matches that of
+        ///     <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend in
+        ///     builds targeting .NET Standard 2.1 or .NET 5 and <paramref name="buffer" /> is non-empty
+        ///     and the address family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend in builds targeting .NET Standard 2.1 or .NET 5 and <paramref name="buffer" /> is
+        ///     non-empty and the address family of <paramref name="socket" /> matches that of
+        ///     <paramref name="socketAddress" />.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -440,7 +479,8 @@ namespace NativeSockets
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -486,10 +526,25 @@ namespace NativeSockets
         /// <param name="socket">The virtual socket.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the receive socket address in the managed socket backend.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend in
+        ///     builds targeting .NET Standard 2.1 or .NET 5 and <paramref name="buffer" /> is non-empty.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend in builds targeting .NET Standard 2.1 or .NET 5 and <paramref name="buffer" /> is
+        ///     non-empty.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -501,7 +556,8 @@ namespace NativeSockets
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -520,6 +576,30 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the managed socket backend is selected and the combined byte length of
+        ///     <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and the native socket backend is
+        ///     selected and <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and the
+        ///     native socket backend is selected and <paramref name="buffers" /> contains more than <c>32</c>
+        ///     descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive
+        ///     and <paramref name="buffers" /> contains more than one descriptor.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -531,7 +611,8 @@ namespace NativeSockets
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -547,10 +628,54 @@ namespace NativeSockets
         /// <param name="socket">The virtual socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the managed socket backend is selected and the combined byte length of
+        ///     <paramref name="buffers" /> exceeds <see cref="int.MaxValue" /> and the address family of
+        ///     <paramref name="socket" /> matches that of <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and the native socket backend is
+        ///     selected and <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and the
+        ///     native socket backend is selected and <paramref name="buffers" /> contains more than <c>32</c>
+        ///     descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the destination socket address in the managed socket
+        ///     backend and the address family of <paramref name="socket" /> matches that of
+        ///     <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and the address family of
+        ///     <paramref name="socket" /> matches that of <paramref name="socketAddress" /> in builds targeting .NET
+        ///     Standard 2.1 or .NET 5.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and the address family of
+        ///     <paramref name="socket" /> matches that of <paramref name="socketAddress" /> and
+        ///     <paramref name="buffers" /> contains more than one descriptor in builds targeting .NET 6 or later.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive
+        ///     and the address family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />
+        ///     in builds targeting .NET Standard 2.1 or .NET 5.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive
+        ///     and the address family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />
+        ///     and <paramref name="buffers" /> contains more than one descriptor in builds targeting .NET 6 or later.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -562,7 +687,8 @@ namespace NativeSockets
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -581,6 +707,30 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the managed socket backend is selected and the combined byte length of
+        ///     <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and the native socket backend is
+        ///     selected and <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and the
+        ///     native socket backend is selected and <paramref name="buffers" /> contains more than <c>32</c>
+        ///     descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive
+        ///     and <paramref name="buffers" /> contains more than one descriptor.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -591,14 +741,16 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
+        ///                 When the native socket backend is selected, if the data was truncated, returns
+        ///                 <see cref="IoResult.Err" /> with
         ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -614,10 +766,50 @@ namespace NativeSockets
         /// <param name="socket">The virtual socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the managed socket backend is selected and the combined byte length of
+        ///     <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and the native socket backend is
+        ///     selected and <paramref name="buffers" /> contains more than <c>32</c> descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and the
+        ///     native socket backend is selected and <paramref name="buffers" /> contains more than <c>32</c>
+        ///     descriptors.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the receive socket address in the managed socket backend.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive in builds targeting .NET
+        ///     Standard 2.1 or .NET 5.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers in the managed socket backend
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor in builds targeting .NET 6 or later.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive in builds
+        ///     targeting .NET Standard 2.1 or .NET 5.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool in the managed
+        ///     socket backend and the combined byte length of <paramref name="buffers" /> is positive
+        ///     and <paramref name="buffers" /> contains more than one descriptor in builds targeting .NET 6 or later.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -628,14 +820,16 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, returns <see cref="IoResult.Err" /> with
+        ///                 When the native socket backend is selected, if the data was truncated, returns
+        ///                 <see cref="IoResult.Err" /> with
         ///                 <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
         ///         <item>
         ///             <description>
         ///                 When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,
-        ///                 exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>

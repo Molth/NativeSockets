@@ -21,7 +21,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns>The last <see cref="SocketError" />.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -32,7 +32,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -43,7 +43,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]

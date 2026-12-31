@@ -9,9 +9,6 @@ using System.Runtime.CompilerServices;
 
 namespace NativeSockets
 {
-    /// <summary>
-    ///     Provides managed virtual socket send and receive operations backed by <see cref="Socket" />.
-    /// </summary>
     internal static partial class ManagedVirtualSocketPalImpl
     {
         /// <summary>
@@ -24,8 +21,9 @@ namespace NativeSockets
         ///     Gets a reusable <see cref="SocketAddress" />, sets its size according
         ///     to <paramref name="socketAddress" />, and copies the bytes from it.
         /// </summary>
-        /// <param name="socketAddress">The socket address to copy from.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to copy from.</param>
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
         private static SocketAddress GetSendToAddress(in NativeSocketAddress socketAddress)
         {
             var address = _sendReceive ??= new SocketAddress(AddressFamily.InterNetworkV6);
@@ -40,6 +38,8 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The managed socket.</param>
         /// <returns>The reusable <see cref="SocketAddress" />.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails.</exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         private static SocketAddress GetReceiveFromAddress(Socket socket)
         {
             var address = _sendReceive ??= new SocketAddress(AddressFamily.InterNetworkV6);
@@ -53,10 +53,15 @@ namespace NativeSockets
         /// <param name="socket">The managed socket.</param>
         /// <param name="buffer">The data buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the destination <see cref="SocketAddress" /> and the address
+        ///     family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -67,7 +72,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -107,10 +113,18 @@ namespace NativeSockets
         /// <param name="socket">The managed socket.</param>
         /// <param name="buffer">The receive buffer.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the receive
+        ///     <see cref="SocketAddress" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -121,7 +135,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -171,6 +186,19 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive and <paramref name="buffers" /> contains more than one
+        ///     descriptor.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -181,7 +209,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -242,10 +271,31 @@ namespace NativeSockets
         /// <param name="socket">The managed socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers containing the data to send.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">The destination socket address.</param>
+        /// <param name="socketAddress">The destination <see cref="NativeSocketAddress" />.</param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />
+        ///     and the address family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the destination <see cref="SocketAddress" /> and the address
+        ///     family of <paramref name="socket" /> matches that of <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive and <paramref name="buffers" /> contains more than one
+        ///     descriptor and the address family of <paramref name="socket" /> matches that of
+        ///     <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor and the address family of <paramref name="socket" /> matches that of
+        ///     <paramref name="socketAddress" />.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -256,7 +306,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -325,6 +376,19 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive and <paramref name="buffers" /> contains more than one
+        ///     descriptor.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -335,7 +399,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>
@@ -403,10 +468,30 @@ namespace NativeSockets
         /// <param name="socket">The managed socket.</param>
         /// <param name="buffers">The span of descriptors that reference the buffers to receive data into.</param>
         /// <param name="socketFlags">A bitwise combination of the <see cref="SocketFlags" /> values.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the sender's socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the sender's
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the receive <see cref="SocketAddress" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive and <paramref name="buffers" /> contains more than one
+        ///     descriptor.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while returning the socket buffer to the array pool
+        ///     and the combined byte length of <paramref name="buffers" /> is positive and <paramref name="buffers" />
+        ///     contains more than one descriptor.
+        /// </exception>
+        /// <exception cref="NullReferenceException">Thrown if <paramref name="socket" /> is null.</exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -417,7 +502,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///                 Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead
+        ///                 of being
         ///                 thrown.
         ///             </description>
         ///         </item>

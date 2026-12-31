@@ -64,7 +64,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -101,7 +101,7 @@ namespace NativeSockets
         /// <param name="socket">The native socket handle to close.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         [return: MustBeUsed]
@@ -111,7 +111,7 @@ namespace NativeSockets
         ///     Performs application-defined tasks associated with freeing, releasing, or resetting unmanaged resources.
         /// </summary>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose() => Close(this);

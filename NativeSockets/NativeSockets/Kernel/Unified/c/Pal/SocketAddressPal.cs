@@ -21,6 +21,31 @@ namespace NativeSockets
         ///     The exclusive end offset of the copied range, in bytes. It must be at least
         ///     <c>2</c> and no greater than the size of either buffer.
         /// </param>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when <paramref name="destination" /> is null in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when <paramref name="destination" /> is null and <paramref name="size" /> is greater than <c>2</c>
+        ///     in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is less than <c>2</c> in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> exceeds the size of <paramref name="source" /> in builds targeting .NET 8 or
+        ///     later.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> exceeds <c>destination.Buffer.Length</c> in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is greater than <c>2</c> and exceeds the size of
+        ///     <paramref name="source" /> in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is greater than <c>2</c> and exceeds the size of
+        ///     <paramref name="destination" /> in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void CopyToSocketAddressWithoutFamily(SocketAddress destination, ReadOnlySpan<byte> source, int size)
         {
@@ -42,6 +67,31 @@ namespace NativeSockets
         ///     The exclusive end offset of the copied range, in bytes. It must be at least
         ///     <c>2</c> and no greater than the size of either buffer.
         /// </param>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when <paramref name="source" /> is null in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="NullReferenceException">
+        ///     Thrown when <paramref name="source" /> is null and <paramref name="size" /> is greater than <c>2</c>
+        ///     in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is less than <c>2</c> in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> exceeds <c>source.Buffer.Length</c> in builds targeting .NET 8 or later.
+        /// </exception>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> exceeds the size of <paramref name="destination" /> in builds targeting .NET 8
+        ///     or later.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is greater than <c>2</c> and exceeds the size of
+        ///     <paramref name="source" /> in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
+        /// <exception cref="IndexOutOfRangeException">
+        ///     Thrown when <paramref name="size" /> is greater than <c>2</c> and exceeds the size of
+        ///     <paramref name="destination" /> in builds targeting .NET Standard 2.1 or .NET 5 through .NET 7.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void CopyToBytesWithoutFamily(Span<byte> destination, SocketAddress source, int size)
         {

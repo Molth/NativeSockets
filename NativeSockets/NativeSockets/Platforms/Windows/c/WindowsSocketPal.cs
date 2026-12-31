@@ -1,4 +1,5 @@
-﻿using System.Net.Sockets;
+﻿using System;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using static NativeSockets.WindowsSocketLib;
 
@@ -611,6 +612,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
@@ -641,6 +651,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
@@ -676,6 +695,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
         ///     <see cref="SocketFlags.DontRoute" />. Any other flags are silently ignored.
@@ -710,6 +738,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -760,6 +797,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -816,6 +862,15 @@ namespace NativeSockets
         /// <returns>
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>

@@ -1,5 +1,4 @@
 ﻿using System.Runtime.InteropServices;
-
 #if NET5_0_OR_GREATER
 using System;
 #endif
@@ -36,9 +35,12 @@ namespace NativeSockets
 #endif
 
         /// <summary>
-        ///     Gets a value indicating whether the current platform is iOS.
+        ///     Gets a value indicating whether the current platform selects the mobile Apple socket implementation.
         /// </summary>
-        /// <returns>true if the current platform is iOS; otherwise, false.</returns>
+        /// <returns>
+        ///     <see langword="true" /> for iOS, Mac Catalyst, tvOS, watchOS or visionOS, as reported by the runtime;
+        ///     otherwise <see langword="false" />.
+        /// </returns>
         public static bool IsIos() =>
 #if NET5_0_OR_GREATER
             OperatingSystem.IsIOS() || OperatingSystem.IsTvOS() || OperatingSystem.IsWatchOS() ||
@@ -71,9 +73,11 @@ namespace NativeSockets
 #endif
 
         /// <summary>
-        ///     Gets a value indicating whether the current platform is Linux.
+        ///     Gets a value indicating whether the current platform selects the Linux socket implementation.
         /// </summary>
-        /// <returns>true if the current platform is Linux; otherwise, false.</returns>
+        /// <returns>
+        ///     <see langword="true" /> for Linux, Android, MagicOS or HarmonyOS; otherwise <see langword="false" />.
+        /// </returns>
         public static bool IsLinux() =>
 #if NET5_0_OR_GREATER
             OperatingSystem.IsLinux() || OperatingSystem.IsAndroid() ||

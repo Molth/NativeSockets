@@ -257,8 +257,8 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. A non-negative timeout is truncated to whole milliseconds.
         /// </param>
         /// <param name="mode">The select mode.</param>
         /// <param name="status">
@@ -327,8 +327,8 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. A non-negative timeout is truncated to whole milliseconds.
         /// </param>
         /// <param name="inFlags">The polling flags to check.</param>
         /// <param name="outFlags">

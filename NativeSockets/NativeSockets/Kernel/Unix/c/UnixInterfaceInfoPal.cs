@@ -31,6 +31,21 @@ namespace NativeSockets
         /// </summary>
         /// <param name="interfaceName">The name of the network interface.</param>
         /// <returns>The interface index on success; otherwise 0.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="interfaceName" /> is <see cref="int.MaxValue" />
+        ///     and the terminating byte cannot be included.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required allocation size exceeds the supported native allocation size on a 32-bit
+        ///     process in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="interfaceName" /> is at least 512,
+        ///     the count including the terminating byte fits in an <see cref="int" />, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when the UTF-8 byte count of <paramref name="interfaceName" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
         [SkipLocalsInit]
         public static uint InterfaceNameToIndex(ReadOnlySpan<char> interfaceName)
         {

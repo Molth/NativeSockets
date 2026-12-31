@@ -112,7 +112,13 @@ namespace NativeSockets
 #if NET9_0_OR_GREATER
             , allows ref struct
 #endif
-            => Usize.FromI32Unchecked(Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>()));
+        {
+            var alignment = Unsafe.SizeOf<AlignOfHelper1<T>>().WrappingSub(Unsafe.SizeOf<AlignOfHelper2<T>>());
+#if !NET7_0_OR_GREATER
+            alignment &= ~(alignment >> 1);
+#endif
+            return Usize.FromI32Unchecked(alignment);
+        }
 
         /// <summary>
         ///     Helper structure for calculating type alignment.

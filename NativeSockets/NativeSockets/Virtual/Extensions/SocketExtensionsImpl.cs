@@ -78,7 +78,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, the returned value is <c>-1</c> and the socket
+        ///                 When the native socket backend is selected, if the data was truncated, the returned value is
+        ///                 <c>-1</c> and the socket
         ///                 error is <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>
@@ -100,7 +101,8 @@ namespace NativeSockets
         ///         </item>
         ///         <item>
         ///             <description>
-        ///                 If the data was truncated, the returned value is <c>-1</c> and the socket
+        ///                 When the native socket backend is selected, if the data was truncated, the returned value is
+        ///                 <c>-1</c> and the socket
         ///                 error is <see cref="SocketError.MessageSize" />, even if the underlying operation succeeded.
         ///             </description>
         ///         </item>

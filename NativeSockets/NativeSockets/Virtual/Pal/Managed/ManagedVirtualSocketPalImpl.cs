@@ -407,10 +407,11 @@ namespace NativeSockets
         ///     Binds a socket to a socket address.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="socketAddress">The socket address to bind to.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to bind to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while preparing the socket address.</exception>
         /// <remarks>
-        ///     Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead of being
         ///     thrown.
         /// </remarks>
         [return: MustBeUsed]
@@ -447,10 +448,11 @@ namespace NativeSockets
         ///     Connects a socket to a socket address.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="socketAddress">The socket address to connect to.</param>
+        /// <param name="socketAddress">The <see cref="NativeSocketAddress" /> to connect to.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">Thrown when memory allocation fails while preparing the socket address.</exception>
         /// <remarks>
-        ///     Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
+        ///     Exceptions from the socket operation are caught and reported as the <see cref="SocketError" /> instead of being
         ///     thrown.
         /// </remarks>
         [return: MustBeUsed]
@@ -774,9 +776,25 @@ namespace NativeSockets
         ///     if no requested events are ready.
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for <see cref="SelectModeFlags.SelectRead" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for <see cref="SelectModeFlags.SelectWrite" />
+        ///     .
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the polling list for <see cref="SelectModeFlags.SelectError" />
+        ///     .
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="socket" /> is null and <paramref name="inFlags" /> includes at least one of
+        ///     <see cref="SelectModeFlags.SelectRead" />, <see cref="SelectModeFlags.SelectWrite" /> or
+        ///     <see cref="SelectModeFlags.SelectError" />.
+        /// </exception>
         /// <remarks>
-        ///     Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
-        ///     thrown.
+        ///     Socket exceptions and object disposal during polling are reported as the <see cref="SocketError" /> instead of
+        ///     being thrown.
         /// </remarks>
         [return: MustBeUsed]
         public static SocketError PollFlags(Socket socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags)
@@ -855,7 +873,10 @@ namespace NativeSockets
         ///     Gets the local name (socket address) of a socket.
         /// </summary>
         /// <param name="socket">The managed socket.</param>
-        /// <param name="socketAddress">When this method returns successfully, contains the local socket address.</param>
+        /// <param name="socketAddress">
+        ///     When this method returns successfully, contains the local
+        ///     <see cref="NativeSocketAddress" />.
+        /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -1004,6 +1025,13 @@ namespace NativeSockets
         /// <param name="bufferLength">
         ///     When this method returns, contains the total length of the combined buffers in bytes.
         /// </param>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive.
+        /// </exception>
         private static void RentBuffer(ReadOnlySpan<NativeIoSlice> buffers, out byte[] array, out int bufferLength)
         {
             bufferLength = 0;
@@ -1023,6 +1051,13 @@ namespace NativeSockets
         /// <param name="bufferLength">
         ///     When this method returns, contains the total length of the combined buffers in bytes.
         /// </param>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the combined byte length of <paramref name="buffers" /> exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the socket buffers and the combined byte length of
+        ///     <paramref name="buffers" /> is positive.
+        /// </exception>
         private static void BuildSendBuffer(ReadOnlySpan<NativeIoSlice> buffers, out byte[] array, out int bufferLength)
         {
             RentBuffer(buffers, out array, out bufferLength);

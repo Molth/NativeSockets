@@ -27,6 +27,34 @@ namespace NativeSockets
         /// <param name="destination">When this method returns successfully, contains the parsed socket address.</param>
         /// <param name="ipEndPointText">The <see cref="IPEndPoint" /> string to parse.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name is <see cref="int.MaxValue" />
+        ///     and the terminating byte cannot be included and the Ipv6 scope id after <c>%</c> is non-empty
+        ///     and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the required interface-name allocation size exceeds the maximum native-sized signed
+        ///     integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and the Ipv6 scope id after
+        ///     <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name exceeds <see cref="int.MaxValue" />
+        ///     and the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Unix when the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a
+        ///     <see cref="uint" /> value, its UTF-8 byte count is at least 512, the count including the terminating byte
+        ///     fits in an <see cref="int" />, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Windows when the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a
+        ///     <see cref="uint" /> value, its length is at least 256 UTF-16 code units, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Windows when the required interface-name allocation size exceeds the maximum native-sized
+        ///     signed integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and the Ipv6 scope id after
+        ///     <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -78,7 +106,7 @@ namespace NativeSockets
             else
             {
                 var lastColon = ipEndPointText.LastIndexOf(':');
-                if (lastColon <= 0 || lastColon >= ipEndPointText.Length.WrappingSub(1) || ipEndPointText.Slice(0, lastColon).IndexOf(':') >= 0 || !ushort.TryParse(ipEndPointText.Slice(lastColon.WrappingAdd(1)), NumberStyles.None, CultureInfo.InvariantCulture, out var port))
+                if (U32.FromI32Unchecked(lastColon.WrappingSub(1)) >= U32.FromI32Unchecked(ipEndPointText.Length.WrappingSub(2)) || ipEndPointText.Slice(0, lastColon).IndexOf(':') >= 0 || !ushort.TryParse(ipEndPointText.Slice(lastColon.WrappingAdd(1)), NumberStyles.None, CultureInfo.InvariantCulture, out var port))
                     return SocketError.InvalidArgument;
 
                 return TryParseIpAddress(ref destination, ipEndPointText.Slice(0, lastColon), port);
@@ -93,6 +121,34 @@ namespace NativeSockets
         /// <param name="ipAddressText">The <see cref="IPAddress" /> string to parse.</param>
         /// <param name="port">The port number.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name is <see cref="int.MaxValue" />
+        ///     and the terminating byte cannot be included and the Ipv6 scope id after <c>%</c> is non-empty
+        ///     and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the required interface-name allocation size exceeds the maximum native-sized signed
+        ///     integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and the Ipv6 scope id after
+        ///     <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name exceeds <see cref="int.MaxValue" />
+        ///     and the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Unix when the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a
+        ///     <see cref="uint" /> value, its UTF-8 byte count is at least 512, the count including the terminating byte
+        ///     fits in an <see cref="int" />, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Windows when the Ipv6 scope id after <c>%</c> is non-empty and cannot be parsed as a
+        ///     <see cref="uint" /> value, its length is at least 256 UTF-16 code units, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Windows when the required interface-name allocation size exceeds the maximum native-sized
+        ///     signed integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and the Ipv6 scope id after
+        ///     <c>%</c> is non-empty and cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
         /// <remarks>
         ///     <list type="bullet">
         ///         <item>
@@ -149,7 +205,7 @@ namespace NativeSockets
         ///     The byte span to receive the serialized socket address. On
         ///     success, it is sliced to the number of bytes actually written.
         /// </param>
-        /// <param name="source">The socket address to serialize.</param>
+        /// <param name="source">The <see cref="NativeSocketAddress" /> to serialize.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     <list type="bullet">
@@ -242,7 +298,7 @@ namespace NativeSockets
         ///     to be large enough. On return, this reference is reassigned to the slice of the buffer
         ///     that contains the formatted characters, i.e. it is trimmed to the exact written length.
         /// </param>
-        /// <param name="source">A reference to the socket address to format.</param>
+        /// <param name="source">A reference to the <see cref="NativeSocketAddress" /> to format.</param>
         public static void FormatDebugView(ref Span<char> destination, in NativeSocketAddress source)
         {
             var family = source.Family.ToString().AsSpan();
@@ -290,7 +346,7 @@ namespace NativeSockets
         ///     The buffer must be large enough to hold the formatted string. On success, it is sliced to the
         ///     number of characters written.
         /// </param>
-        /// <param name="source">A reference to the socket address to format.</param>
+        /// <param name="source">A reference to the <see cref="NativeSocketAddress" /> to format.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         [return: MustBeUsed]
         public static SocketError FormatAsIpEndPoint(ref Span<char> destination, in NativeSocketAddress source)

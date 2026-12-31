@@ -32,6 +32,34 @@ namespace NativeSockets
         /// <returns>
         ///     <see langword="true" /> if the scope id was successfully parsed; otherwise, <see langword="false" />.
         /// </returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name is <see cref="int.MaxValue" />
+        ///     and the terminating byte cannot be included and a non-empty scope id cannot be parsed as a
+        ///     <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the required interface-name allocation size exceeds the maximum native-sized signed
+        ///     integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and a non-empty scope id cannot be
+        ///     parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name exceeds <see cref="int.MaxValue" />
+        ///     and a non-empty scope id cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Unix when a non-empty scope id cannot be parsed as a <see cref="uint" /> value,
+        ///     its UTF-8 byte count is at least 512, the count including the terminating byte fits in an <see cref="int" />,
+        ///     and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Windows when a non-empty scope id cannot be parsed as a <see cref="uint" /> value,
+        ///     its length is at least 256 UTF-16 code units, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Windows when the required interface-name allocation size exceeds the maximum native-sized
+        ///     signed integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds and a non-empty scope id
+        ///     cannot be parsed as a <see cref="uint" /> value.
+        /// </exception>
         public static bool TryParseScopeId(ReadOnlySpan<char> scopeIdText, out uint scopeId)
         {
             if (scopeIdText.Length == 0)
@@ -57,6 +85,29 @@ namespace NativeSockets
         /// </summary>
         /// <param name="interfaceName">The name of the network interface.</param>
         /// <returns>The interface index on success; otherwise 0.</returns>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name is <see cref="int.MaxValue" /> and the terminating
+        ///     byte cannot be included.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Unix when the required interface-name allocation size exceeds the maximum native-sized signed
+        ///     integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     Thrown on Unix when the UTF-8 byte count of the interface name exceeds <see cref="int.MaxValue" />.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Unix when the UTF-8 byte count of <paramref name="interfaceName" /> is at least 512,
+        ///     the count including the terminating byte fits in an <see cref="int" />, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown on Windows when the length of <paramref name="interfaceName" /> is at least 256 UTF-16 code units,
+        ///     the count including the terminating character fits in an <see cref="int" />, and memory allocation fails.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown on Windows when the required interface-name allocation size exceeds the maximum native-sized
+        ///     signed integer on a 32-bit process in the .NET Standard 2.1 or .NET 5 builds.
+        /// </exception>
         private static uint InterfaceNameToIndex(ReadOnlySpan<char> interfaceName) => _InterfaceNameToIndex(interfaceName);
     }
 }

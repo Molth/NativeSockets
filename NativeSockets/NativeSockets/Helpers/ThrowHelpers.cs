@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
-
 #if NET7_0_OR_GREATER
 using System.Numerics;
 #endif
@@ -18,6 +17,7 @@ namespace NativeSockets
         /// <summary>
         ///     Throws a <see cref="PlatformNotSupportedException" />.
         /// </summary>
+        /// <exception cref="PlatformNotSupportedException">Always thrown.</exception>
         [DoesNotReturn]
         [MethodImpl(MethodImplOptions.NoInlining)]
         public static void ThrowPlatformNotSupportedException() => throw new PlatformNotSupportedException();
@@ -30,6 +30,9 @@ namespace NativeSockets
         /// <param name="other">The value to compare with <paramref name="value" />.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the values to compare.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is greater than or equal to <paramref name="other" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfGreaterThanOrEqual<T>(T value, T other, ExceptionArgument paramName) where T : unmanaged, IComparable<T>
         {
@@ -43,6 +46,9 @@ namespace NativeSockets
         /// <param name="value">The argument to validate as non-negative.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
         /// <typeparam name="T">The type of the value to validate.</typeparam>
+        /// <exception cref="ArgumentOutOfRangeException">
+        ///     Thrown when <paramref name="value" /> is negative.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNegative<T>(T value, ExceptionArgument paramName) where T : unmanaged,
 #if NET7_0_OR_GREATER
@@ -64,6 +70,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="value">The alignment value to validate.</param>
         /// <param name="paramName">The name of the parameter with which <paramref name="value" /> corresponds.</param>
+        /// <exception cref="ArgumentException">
+        ///     Thrown when <paramref name="value" /> is not a power of two.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfAlignmentNotBePow2(nuint value, ExceptionArgument paramName)
         {
@@ -79,6 +88,9 @@ namespace NativeSockets
         ///     The name of the parameter with which <paramref name="argument" /> corresponds.
         /// </param>
         /// <typeparam name="T">The type of the reference type argument.</typeparam>
+        /// <exception cref="ArgumentNullException">
+        ///     Thrown when <paramref name="argument" /> is <see langword="null" />.
+        /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void ThrowIfNull<T>(T? argument, ExceptionArgument paramName) where T : class
         {

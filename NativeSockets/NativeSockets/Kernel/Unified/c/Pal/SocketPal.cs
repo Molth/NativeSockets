@@ -41,7 +41,7 @@ namespace NativeSockets
         {
             AddressFamily.InterNetwork => ADDRESS_FAMILY_INTER_NETWORK_V4,
             AddressFamily.InterNetworkV6 => ADDRESS_FAMILY_INTER_NETWORK_V6,
-            _ => (ushort)value
+            _ => U16.FromI32Unchecked((int)value)
         };
 
         /// <summary>
@@ -66,7 +66,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns>The last <see cref="SocketError" />.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetLastSocketError() => UnifiedSocketPal.GetLastSocketError();
@@ -76,7 +76,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError Startup() => UnifiedSocketPal.Startup();
@@ -86,7 +86,7 @@ namespace NativeSockets
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError Cleanup() => UnifiedSocketPal.Cleanup();
@@ -98,7 +98,7 @@ namespace NativeSockets
         /// <param name="socket">When this method returns, contains the native socket handle, or -1 on error.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError Create(bool ipv6, out nint socket) => UnifiedSocketPal.Create(ipv6, out socket);
@@ -109,7 +109,7 @@ namespace NativeSockets
         /// <param name="socket">The native socket handle to close.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError Close(nint socket) => UnifiedSocketPal.Close(socket);
@@ -121,7 +121,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to the Ipv4 socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError BindIpv4(nint socket, sockaddr_in4* socketAddress) => UnifiedSocketPal.BindIpv4(socket, socketAddress);
@@ -133,7 +133,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to the Ipv6 socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError BindIpv6(nint socket, sockaddr_in6* socketAddress) => UnifiedSocketPal.BindIpv6(socket, socketAddress);
@@ -145,7 +145,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to the Ipv4 socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError ConnectIpv4(nint socket, sockaddr_in4* socketAddress) => UnifiedSocketPal.ConnectIpv4(socket, socketAddress);
@@ -157,7 +157,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to the Ipv6 socket address.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError ConnectIpv6(nint socket, sockaddr_in6* socketAddress) => UnifiedSocketPal.ConnectIpv6(socket, socketAddress);
@@ -172,7 +172,7 @@ namespace NativeSockets
         /// <param name="length">The length of the option value in bytes.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Supported options and their value formats depend on the platform.
@@ -192,7 +192,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Supported options and their value formats depend on the platform.
@@ -210,7 +210,7 @@ namespace NativeSockets
         /// <param name="length">The length of the option value in bytes.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetRawOption(nint socket, int level, int name, void* value, int length) => UnifiedSocketPal.SetRawOption(socket, level, name, value, length);
@@ -227,7 +227,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetRawOption(nint socket, int level, int name, void* value, int* length) => UnifiedSocketPal.GetRawOption(socket, level, name, value, length);
@@ -239,7 +239,7 @@ namespace NativeSockets
         /// <param name="blocking">true for blocking; false for non-blocking.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError SetBlocking(nint socket, bool blocking) => UnifiedSocketPal.SetBlocking(socket, blocking);
@@ -249,8 +249,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. On the Linux, Apple and FreeBSD native backends, a non-negative timeout is truncated to whole
+        ///     milliseconds.
         /// </param>
         /// <param name="mode">The select mode.</param>
         /// <param name="status">
@@ -259,7 +260,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError Poll(nint socket, int microseconds, SelectMode mode, out bool status) => UnifiedSocketPal.Poll(socket, microseconds, mode, out status);
@@ -269,8 +270,9 @@ namespace NativeSockets
         /// </summary>
         /// <param name="socket">The socket handle.</param>
         /// <param name="microseconds">
-        ///     The timeout in microseconds. Specify <c>0</c> to check immediately
-        ///     or <c>-1</c> to wait without a timeout.
+        ///     The timeout in microseconds. Specify <c>0</c> to check immediately or <c>-1</c> to wait without a
+        ///     timeout. On the Linux, Apple and FreeBSD native backends, a non-negative timeout is truncated to whole
+        ///     milliseconds.
         /// </param>
         /// <param name="inFlags">The polling flags to check.</param>
         /// <param name="outFlags">
@@ -279,7 +281,7 @@ namespace NativeSockets
         /// </param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError PollFlags(nint socket, int microseconds, SelectModeFlags inFlags, out SelectModeFlags outFlags) => UnifiedSocketPal.PollFlags(socket, microseconds, inFlags, out outFlags);
@@ -291,7 +293,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to a buffer that receives the local Ipv4 socket address on success.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetNameIpv4(nint socket, sockaddr_in4* socketAddress) => UnifiedSocketPal.GetNameIpv4(socket, socketAddress);
@@ -303,7 +305,7 @@ namespace NativeSockets
         /// <param name="socketAddress">Pointer to a buffer that receives the local Ipv6 socket address on success.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static SocketError GetNameIpv6(nint socket, sockaddr_in6* socketAddress) => UnifiedSocketPal.GetNameIpv6(socket, socketAddress);
@@ -319,7 +321,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -340,7 +342,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -361,7 +363,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -381,7 +383,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -402,7 +404,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -423,7 +425,7 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -443,7 +445,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -464,7 +475,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -485,7 +505,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     Only the following flag value is honored:
@@ -505,7 +534,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
@@ -538,7 +576,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
@@ -571,7 +618,16 @@ namespace NativeSockets
         ///     An <see cref="IoResult" /> containing the number of bytes transferred on success, or the socket error on failure.
         /// </returns>
         /// <exception cref="PlatformNotSupportedException">
-        ///     Thrown when <see cref="IsSupported" /> is <see langword="false" />.
+        ///     Thrown when the current platform has no native socket implementation.
+        /// </exception>
+        /// <exception cref="OutOfMemoryException">
+        ///     Thrown when memory allocation fails while preparing the native buffer descriptors on Windows and
+        ///     <paramref name="bufferCount" /> is greater than <c>32</c>.
+        /// </exception>
+        /// <exception cref="OverflowException">
+        ///     Thrown when the required native buffer descriptor allocation size overflows a signed native-sized
+        ///     integer in the .NET Standard 2.1 or .NET 5 builds on 32-bit Windows and <paramref name="bufferCount" />
+        ///     is greater than <c>32</c>.
         /// </exception>
         /// <remarks>
         ///     <list type="bullet">
