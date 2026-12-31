@@ -12,7 +12,7 @@ namespace NativeSockets
     internal static unsafe class SocketPal
     {
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes the static members of this class.
         /// </summary>
         static SocketPal() => IsSupported = (Socket.OSSupportsIPv4 || Socket.OSSupportsIPv6) && UnifiedSocketPal.IsSupported;
 
@@ -94,7 +94,7 @@ namespace NativeSockets
         /// <summary>
         ///     Creates a native socket handle.
         /// </summary>
-        /// <param name="ipv6">true to create an Ipv6 socket; false for Ipv4.</param>
+        /// <param name="ipv6"><see langword="true" /> to create an Ipv6 socket; <see langword="false" /> for Ipv4.</param>
         /// <param name="socket">When this method returns, contains the native socket handle, or -1 on error.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">

@@ -25,7 +25,7 @@ namespace NativeSockets
         public const nuint FIONBIO = 0x5421;
 
         /// <summary>
-        ///     Converts an integer value to the <c>msg_iovlen</c> field of a <see cref="msghdr" /> structure.
+        ///     Converts an integer value to the <see cref="msghdr.msg_iovlen" /> field of a <see cref="msghdr" /> structure.
         /// </summary>
         /// <param name="value">The integer value representing the number of I/O vectors.</param>
         /// <returns>The value.</returns>

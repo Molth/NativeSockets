@@ -17,7 +17,7 @@ namespace NativeSockets
         private static readonly SocketExtensionsImpl Impl;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes the static members of this class.
         /// </summary>
         static SocketExtensions() => Impl = NativeSocketPal.IsSupported ? SocketExtensionsNativeImpl.GetImpl() : SocketExtensionsManagedImpl.GetImpl();
 

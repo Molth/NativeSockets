@@ -17,7 +17,7 @@ namespace NativeSockets
         private static delegate* managed<ReadOnlySpan<char>, uint> _InterfaceNameToIndex;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes the static members of this class.
         /// </summary>
         static InterfaceInfoPal() => _InterfaceNameToIndex = OsName.IsWindows() ? &WindowsInterfaceInfoPal.InterfaceNameToIndex : &UnixInterfaceInfoPal.InterfaceNameToIndex;
 

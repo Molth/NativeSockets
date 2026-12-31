@@ -3,10 +3,8 @@
 #if NET5_0_OR_GREATER
 using System.Numerics;
 #else
-using System.Runtime.InteropServices;
-#endif
-#if !NET7_0_OR_GREATER
 using System;
+using System.Runtime.InteropServices;
 #endif
 
 // ReSharper disable ALL
@@ -15,7 +13,7 @@ namespace NativeSockets
 {
     /// <summary>
     ///     Utility methods for intrinsic bit-twiddling operations. The methods use hardware intrinsics
-    ///     when available on the underlying platform, otherwise they use optimized software fallbacks.
+    ///     when available on the underlying platform and optimized software implementations otherwise.
     /// </summary>
     internal static class BitOperationsHelpers
     {

@@ -22,7 +22,8 @@ namespace NativeSockets
     ///         <item>
     ///             <description>
     ///                 When <see cref="NativeSocketPal.IsSupported" /> is
-    ///                 <see langword="false" />, the socket falls back to <see cref="Socket" />.
+    ///                 <see langword="false" />, the managed <see cref="Socket" /> backend is selected.
+    ///                 Failed operations do not switch backends.
     ///             </description>
     ///         </item>
     ///     </list>
@@ -98,7 +99,7 @@ namespace NativeSockets
         /// <summary>
         ///     Creates a virtual socket for the specified address family (Ipv4 or Ipv6).
         /// </summary>
-        /// <param name="ipv6">true to create an Ipv6 socket; false for Ipv4.</param>
+        /// <param name="ipv6"><see langword="true" /> to create an Ipv6 socket; <see langword="false" /> for Ipv4.</param>
         /// <param name="socket">When this method returns successfully, contains the created virtual socket.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
@@ -237,24 +238,24 @@ namespace NativeSockets
         public override string ToString() => "VirtualSocket";
 
         /// <summary>
-        ///     Indicates whether the current object is equal to another object.
+        ///     Indicates whether the instances are equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are equal;
+        ///     otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator ==(VirtualSocket left, VirtualSocket right) => left.Equals(right);
 
         /// <summary>
-        ///     Indicates whether the current object is not equal to another object.
+        ///     Indicates whether the instances are not equal.
         /// </summary>
         /// <param name="left">The first value to compare.</param>
         /// <param name="right">The second value to compare.</param>
         /// <returns>
-        ///     <see langword="true" /> if this instance is not equal to
-        ///     the other object; otherwise, <see langword="false" />.
+        ///     <see langword="true" /> if the instances are not equal;
+        ///     otherwise, <see langword="false" />.
         /// </returns>
         public static bool operator !=(VirtualSocket left, VirtualSocket right) => !left.Equals(right);
     }

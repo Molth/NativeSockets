@@ -17,7 +17,7 @@ namespace NativeSockets
         private static readonly VirtualSocketPalImpl Impl;
 
         /// <summary>
-        ///     Initializes a new instance of this class.
+        ///     Initializes the static members of this class.
         /// </summary>
         static VirtualSocketPal() => Impl = NativeSocketPal.IsSupported ? NativeVirtualSocketPal.GetImpl() : ManagedVirtualSocketPal.GetImpl();
 
@@ -32,7 +32,7 @@ namespace NativeSockets
         /// <summary>
         ///     Creates a virtual socket for the specified address family (Ipv4 or Ipv6).
         /// </summary>
-        /// <param name="ipv6">true to create an Ipv6 socket; false for Ipv4.</param>
+        /// <param name="ipv6"><see langword="true" /> to create an Ipv6 socket; <see langword="false" /> for Ipv4.</param>
         /// <param name="socket">When this method returns successfully, contains the created virtual socket.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>

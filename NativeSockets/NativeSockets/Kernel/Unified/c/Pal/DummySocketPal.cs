@@ -12,12 +12,14 @@ namespace NativeSockets
     internal static unsafe class DummySocketPal
     {
         /// <summary>
-        ///     The fallback Ipv4 address family value defined by <see cref="AddressFamily.InterNetwork" />.
+        ///     The Ipv4 address family value used without a native socket implementation, as defined by
+        ///     <see cref="AddressFamily.InterNetwork" />.
         /// </summary>
         public const ushort ADDRESS_FAMILY_INTER_NETWORK_V4 = (ushort)AddressFamily.InterNetwork;
 
         /// <summary>
-        ///     The fallback Ipv6 address family value defined by <see cref="AddressFamily.InterNetworkV6" />.
+        ///     The Ipv6 address family value used without a native socket implementation, as defined by
+        ///     <see cref="AddressFamily.InterNetworkV6" />.
         /// </summary>
         public const ushort ADDRESS_FAMILY_INTER_NETWORK_V6 = (ushort)AddressFamily.InterNetworkV6;
 
@@ -60,7 +62,7 @@ namespace NativeSockets
         /// <summary>
         ///     Creates a native socket handle.
         /// </summary>
-        /// <param name="ipv6">true to create an Ipv6 socket; false for Ipv4.</param>
+        /// <param name="ipv6"><see langword="true" /> to create an Ipv6 socket; <see langword="false" /> for Ipv4.</param>
         /// <param name="socket">When this method returns, contains the native socket handle, or -1 on error.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">Always thrown by this method.</exception>
