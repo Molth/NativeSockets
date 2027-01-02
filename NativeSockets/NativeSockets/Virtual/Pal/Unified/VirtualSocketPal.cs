@@ -12,7 +12,7 @@ namespace NativeSockets
     internal static unsafe class VirtualSocketPal
     {
         /// <summary>
-        ///     The virtual socket pal implementation selected during initialization.
+        ///     The virtual socket PAL implementation selected during initialization.
         /// </summary>
         private static readonly VirtualSocketPalImpl Impl;
 
@@ -59,10 +59,10 @@ namespace NativeSockets
         public static SocketError Close(VirtualSocket socket) => Impl.Close(socket);
 
         /// <summary>
-        ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
+        ///     Enables or disables dual mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="dualMode">true to enable dual-mode; false to disable.</param>
+        /// <param name="dualMode">true to enable dual mode; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     When <see cref="NativeSocketPal.IsSupported" /> is <see langword="false" />,

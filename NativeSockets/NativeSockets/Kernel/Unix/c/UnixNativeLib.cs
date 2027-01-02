@@ -6,7 +6,7 @@ using System.Runtime.InteropServices;
 namespace NativeSockets
 {
     /// <summary>
-    ///     Provides native library functions for Unix-based systems.
+    ///     Provides native library functions for Unix-like systems.
     /// </summary>
     internal static class UnixNativeLib
     {

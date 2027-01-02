@@ -60,7 +60,7 @@ Apply each rule where its conditions hold. For a question limited to documented 
 ### Assess safety at the call boundary
 
 - Identify the conditions required for each access and which party establishes and maintains them. Trace what types, construction, validation, and delegated operations guarantee. An unchecked operation may rely on an earlier guarantee only while it holds on every path to the access.
-- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, an `Unsafe` identifier, or native storage.
+- Establish the caller's documented obligations before use and preserve them through the last dependent operation. Safety depends on these obligations and the implementation's guarantees, not on whether the operation uses an `unsafe` context, a name prefixed with `Unsafe`, or native storage.
 - Treat analyzer results as evidence only for the rules and code paths actually checked. When relying on a diagnostic or its absence, verify which analyzers ran in the consuming build. A package reference, clean build, or passing tests alone cannot establish that a borrowed address remains valid through its last use.
 - Trace values through argument preparation, implicit conversions, and wrappers. Verify units, signedness, range, and overflow behavior at each step that can change the result. A later conversion cannot recover discarded bits. Account for the caller's build settings and the target pointer width.
 - Check whether the contract permits the intended combination of overlapping operations on the same socket or storage. Keep dependent operations within the handle and buffer lifetimes. A readiness result provides no lifetime guarantee.
@@ -112,7 +112,7 @@ Resolve the exact overload. Check each return value or output marked `MustBeUsed
 | `IoResult` from `NativeSocket` or `VirtualSocket` I/O    | `IoTag.Ok` reports a byte count in `BytesTransferred`. `IoTag.Err` reports `-1` there and supplies the `SocketError`.                              |
 | `int` with `out SocketError` from `SocketExtensions` I/O | Check the error before using the count, or forward both together. The count is bytes transferred on success and `-1` on failure.                   |
 
-- Use `Tag` to distinguish `IoResult` outcomes, or an equivalent check established for the selected operation. A count check suffices for success versus failure when the operation guarantees a nonnegative count or `-1`. Read `SocketError` from the same result when the cause matters. For `SocketExtensions` I/O, the separate `out SocketError` still requires checking or propagation.
+- Use `Tag` to distinguish `IoResult` outcomes, or an equivalent check established for the selected operation. A count check suffices for success versus failure when the operation guarantees a non-negative count or `-1`. Read `SocketError` from the same result when the cause matters. For `SocketExtensions` I/O, the separate `out SocketError` still requires checking or propagation.
 - Use the error supplied by the operation. A later last-error query can refer to a different operation. If an adapter exposes only the count, trace whether it preserves, translates, or discards the error before attributing that limitation to the library.
 - Check exceptions separately from returned failures. A status result or a `Try` prefix does not exclude exceptions from validation, size calculations, allocation, or delegated operations. Distinguish existing exceptions translated by the selected adapter from exceptions that escape it. If a call throws, it supplies no return status.
 - `NativeIoSlice.Create` can propagate allocation exceptions. For vectored I/O, check the combined byte length on the managed path and the descriptor allocation size on native paths that allocate descriptors. The managed staging buffer length must fit in `int`. Buffer preparation can throw `OverflowException` or `OutOfMemoryException` before I/O supplies a socket result.
@@ -146,7 +146,7 @@ Resolve the exact overload. Check each return value or output marked `MustBeUsed
 
 ### Preserve source attribution
 
-The [license](LICENSE) requires all copies or substantial portions of the software to include its copyright and permission notices. A repository link, license identifier, or AI credit alone cannot satisfy this condition.
+The [license](LICENSE) requires all copies or substantial portions of the software to include its copyright and permission notices. A repository link, license id, or AI credit alone cannot satisfy this condition.
 
 Apply these additional project instructions when reusing NativeSockets source or documentation. Calling the public API alone does not establish that source or documentation was copied. Check separately whether the deliverable includes the library itself. These instructions do not change the license terms.
 

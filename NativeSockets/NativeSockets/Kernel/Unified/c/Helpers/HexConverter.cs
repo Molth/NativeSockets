@@ -12,7 +12,7 @@ namespace NativeSockets
     internal static class HexConverter
     {
         /// <summary>
-        ///     Maps an ASCII byte to its hexadecimal digit value; 0xFF means not a hex digit.
+        ///     Maps byte values representing ASCII hexadecimal digits to their numeric values; 0xFF marks all other byte values.
         /// </summary>
         private static ReadOnlySpan<byte> CharToHexLookup => new byte[256]
         {
@@ -37,7 +37,7 @@ namespace NativeSockets
         /// <summary>
         ///     Converts a single hexadecimal character to its value.
         /// </summary>
-        /// <param name="c">The character code point.</param>
+        /// <param name="c">The numeric character value.</param>
         /// <returns>The numeric value 0-15, or 0xFF if the character is not a hexadecimal digit.</returns>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static int FromChar(int c) => c >= CharToHexLookup.Length ? 0xFF : I32.FromU8Unchecked(CharToHexLookup[c]);
@@ -45,7 +45,7 @@ namespace NativeSockets
         /// <summary>
         ///     Returns whether the given character is a hexadecimal digit.
         /// </summary>
-        /// <param name="c">The character code point.</param>
+        /// <param name="c">The numeric character value.</param>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="c" /> is a
         ///     hexadecimal digit; otherwise, <see langword="false" />.

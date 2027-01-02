@@ -18,7 +18,7 @@ namespace NativeSockets
         ///     Converts a network interface name (such as "Ethernet" or "Wi-Fi") into its locally unique id (LUID).
         /// </summary>
         /// <param name="__utf16_interfaceName_native">
-        ///     Pointer to a null-terminated UTF‑16 interface name string.
+        ///     Pointer to a null-terminated UTF-16 interface name string.
         /// </param>
         /// <param name="__interfaceLuid_native">Pointer to a buffer that receives the interface LUID.</param>
         /// <returns>0 on success; a non-zero Windows error code on failure.</returns>
@@ -29,7 +29,7 @@ namespace NativeSockets
         ///     Converts a network interface alias (such as "Ethernet" or "Wi-Fi") into its locally unique id (LUID).
         /// </summary>
         /// <param name="__utf16_interfaceAlias_native">
-        ///     Pointer to a null-terminated UTF‑16 interface alias string.
+        ///     Pointer to a null-terminated UTF-16 interface alias string.
         /// </param>
         /// <param name="__interfaceLuid_native">Pointer to a buffer that receives the interface LUID.</param>
         /// <returns>0 on success; a non-zero Windows error code on failure.</returns>

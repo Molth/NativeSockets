@@ -18,7 +18,7 @@ namespace NativeSockets
         public int fd;
 
         /// <summary>
-        ///     The events of interest (bitmask of <see cref="PollEvents" /> values).
+        ///     The events of interest (bit mask of <see cref="PollEvents" /> values).
         /// </summary>
         public short events;
 

@@ -31,7 +31,7 @@ namespace NativeSockets
         public delegate* managed<VirtualSocket, SocketError> Close;
 
         /// <summary>
-        ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
+        ///     Enables or disables dual mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         public delegate* managed<VirtualSocket, bool, SocketError> SetDualMode;

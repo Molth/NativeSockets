@@ -12,7 +12,7 @@ namespace NativeSockets
     internal static unsafe class UnifiedSocketPal
     {
         /// <summary>
-        ///     The platform-specific socket pal implementation selected during initialization.
+        ///     The platform-specific socket PAL implementation selected during initialization.
         /// </summary>
         private static readonly SocketPalImpl Impl;
 

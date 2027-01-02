@@ -13,10 +13,10 @@ namespace NativeSockets
     public static unsafe class NativeSocketExtensions
     {
         /// <summary>
-        ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
+        ///     Enables or disables dual mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
         /// <param name="socket">The socket handle.</param>
-        /// <param name="dualMode">true to enable dual-mode; false to disable.</param>
+        /// <param name="dualMode">true to enable dual mode; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when the current platform has no native socket implementation.

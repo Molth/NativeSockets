@@ -25,7 +25,7 @@ namespace NativeSockets
         ///     On success, receives the 4 ip bytes in network byte order. Must be at least 4 bytes long.
         /// </param>
         /// <typeparam name="TChar">
-        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type: <see cref="char" /> for UTF-16 code units or <see cref="byte" /> for ASCII bytes.
         /// </typeparam>
         /// <returns>
         ///     <see langword="true" /> if parsing succeeded; otherwise <see langword="false" />.
@@ -79,7 +79,7 @@ namespace NativeSockets
         ///     network byte order. Must be at least 16 bytes long.
         /// </param>
         /// <typeparam name="TChar">
-        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type: <see cref="char" /> for UTF-16 code units or <see cref="byte" /> for ASCII bytes.
         /// </typeparam>
         /// <returns>
         ///     <see langword="true" /> if parsing succeeded; otherwise <see langword="false" />.
@@ -505,7 +505,7 @@ namespace NativeSockets
         /// </summary>
         /// <param name="ipv6AddrText">The input span.</param>
         /// <typeparam name="TChar">
-        ///     The character type, either <see cref="char" /> or <see cref="byte" /> (ASCII).
+        ///     The character type: <see cref="char" /> for UTF-16 code units or <see cref="byte" /> for ASCII bytes.
         /// </typeparam>
         /// <returns>
         ///     <see langword="true" /> if the string has a syntactically
@@ -813,9 +813,9 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Returns whether the given integer code point is an ASCII digit (0-9).
+        ///     Returns whether the given numeric character value represents an ASCII digit (0-9).
         /// </summary>
-        /// <param name="value">The integer code point to test.</param>
+        /// <param name="value">The numeric character value to test.</param>
         /// <returns>
         ///     <see langword="true" /> if <paramref name="value" />
         ///     is an ASCII digit; otherwise, <see langword="false" />.
@@ -824,13 +824,13 @@ namespace NativeSockets
         private static bool IsAsciiDigit(int value) => U32.FromI32Unchecked(value.WrappingSub(I32.FromCharUnchecked('0'))) <= 9U;
 
         /// <summary>
-        ///     Reads a single character as an integer code point.
+        ///     Reads the numeric value of a UTF-16 code unit or byte.
         /// </summary>
-        /// <param name="value">The character to read.</param>
+        /// <param name="value">The code unit or byte to read.</param>
         /// <typeparam name="TChar">
         ///     Must be <see cref="char" /> or <see cref="byte" />; any other type yields <see cref="int.MaxValue" />.
         /// </typeparam>
-        /// <returns>The unicode code point of the character.</returns>
+        /// <returns>The UTF-16 code unit or byte value as an integer.</returns>
         /// <remarks>
         ///     This method intentionally avoids <c>(T)(object)value</c>-style boxing/unboxing casts. JIT
         ///     behavior for box-to-unbox sequences can be inconsistent across platforms and may not be

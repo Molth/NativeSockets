@@ -6,7 +6,7 @@ namespace NativeSockets
 {
     /// <summary>
     ///     Provides standardized integer values for <see cref="SocketFlags" />
-    ///     constants, used as a common base for platform‑specific flag conversions.
+    ///     constants, used as a common base for platform-specific flag conversions.
     /// </summary>
     internal static class StdSocketFlags
     {

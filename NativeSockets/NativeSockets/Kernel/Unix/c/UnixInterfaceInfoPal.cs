@@ -20,7 +20,7 @@ namespace NativeSockets
         ///     <paramref name="__utf8_interfaceName_native" /> (see <c>if_nametoindex(3)</c>).
         ///     The interface index is commonly used as the Ipv6 scope id for link‑local addresses.
         /// </summary>
-        /// <param name="__utf8_interfaceName_native">Pointer to a null-terminated UTF‑8 interface name string.</param>
+        /// <param name="__utf8_interfaceName_native">Pointer to a null-terminated UTF-8 interface name string.</param>
         /// <returns>The interface index on success; 0 on failure, with the error code available via errno.</returns>
         [DllImport(DLL_NAME_LIBC, EntryPoint = "if_nametoindex", CallingConvention = CALLING_CONVENTION, SetLastError = true)]
         private static extern uint _if_nametoindex(void* __utf8_interfaceName_native);

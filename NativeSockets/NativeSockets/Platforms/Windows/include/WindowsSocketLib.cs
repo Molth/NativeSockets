@@ -483,7 +483,7 @@ namespace NativeSockets
         /// <remarks>
         ///     This method mimics the behavior of the Winsock <c>FD_ISSET</c> macro, which is used
         ///     after a call to <c>select</c> to determine which sockets have pending events. In Winsock,
-        ///     <c>fd_set</c> is implemented as an array of sockets with a count, rather than a bitmask.
+        ///     <c>fd_set</c> is implemented as an array of sockets with a count, rather than a bit mask.
         /// </remarks>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static bool FD_ISSET(nint socket, nint* fileDescriptorSet) => I32.FromIsizeUnchecked(Unsafe.AsRef<nint>(fileDescriptorSet)) != 0 && Unsafe.Add(ref Unsafe.AsRef<nint>(fileDescriptorSet), Isize.FromI32Unchecked(1)) == socket;

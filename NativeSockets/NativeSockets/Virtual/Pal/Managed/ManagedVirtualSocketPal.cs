@@ -104,10 +104,10 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
+        ///     Enables or disables dual mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="dualMode">true to enable dual-mode; false to disable.</param>
+        /// <param name="dualMode">true to enable dual mode; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <remarks>
         ///     Exceptions are caught and reported as the <see cref="SocketError" /> instead of being
@@ -1023,7 +1023,7 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Gets the virtual socket pal implementation for this class.
+        ///     Gets the virtual socket PAL implementation for this class.
         /// </summary>
         /// <returns>The <see cref="VirtualSocketPalImpl" /> for the managed implementation.</returns>
         public static VirtualSocketPalImpl GetImpl()

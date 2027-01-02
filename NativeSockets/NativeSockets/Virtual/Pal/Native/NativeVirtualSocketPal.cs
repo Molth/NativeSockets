@@ -75,10 +75,10 @@ namespace NativeSockets
         }
 
         /// <summary>
-        ///     Enables or disables dual-mode (Ipv6/Ipv4) on an Ipv6 socket.
+        ///     Enables or disables dual mode (Ipv6/Ipv4) on an Ipv6 socket.
         /// </summary>
         /// <param name="socket">The virtual socket.</param>
-        /// <param name="dualMode">true to enable dual-mode; false to disable.</param>
+        /// <param name="dualMode">true to enable dual mode; false to disable.</param>
         /// <returns><see cref="SocketError.Success" /> on success; otherwise an error code.</returns>
         /// <exception cref="PlatformNotSupportedException">
         ///     Thrown when the current platform has no native socket implementation.
@@ -566,7 +566,7 @@ namespace NativeSockets
         public static IoResult ReceiveFromVectored(VirtualSocket socket, Span<NativeIoSlice> buffers, SocketFlags socketFlags, out NativeSocketAddress socketAddress) => socket.AsNativeSocket().ReceiveFromVectored(buffers, socketFlags, out socketAddress);
 
         /// <summary>
-        ///     Gets the virtual socket pal implementation for this class.
+        ///     Gets the virtual socket PAL implementation for this class.
         /// </summary>
         /// <returns>The <see cref="VirtualSocketPalImpl" /> for the native implementation.</returns>
         public static VirtualSocketPalImpl GetImpl()
